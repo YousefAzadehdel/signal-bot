@@ -718,19 +718,6 @@ def is_voice_request(text):
         return False
     t = text.lower().strip()
     return any(k in t for k in ["ویس", "صدا", "صوتی", "voice", "ویس بده", "ویس بفرست", "با صدا بگو"])
-
-async def send_voice_reply(update, text):
-    from gtts import gTTS
-    import os
-    lang = "fa" if any("\u0600" <= c <= "\u06FF" for c in text) else "en"
-    tts = gTTS(text=text, lang=lang)
-    path = f"/tmp/voice_{update.effective_user.id}.mp3"
-    tts.save(path)
-    with open(path, "rb") as f:
-        await update.message.reply_voice(voice=f)
-    try: os.remove(path)
-    except: pass
-
 async def handle_voice(update:Update, context:ContextTypes.DEFAULT_TYPE):
     try:
         voice = update.message.voice

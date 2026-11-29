@@ -715,8 +715,9 @@ async def send_as_status(item,user,context,choice):
     except Exception as e: await context.bot.send_message(chat_id=user.id,text=f"خطا: {e}"); return False
 async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
-    user=update.effective_user; msg=update.message.text.strip()    if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
-    if is_admin(update):
+    user=update.effective_user; msg=update.message.text.strip()
+    if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
+    if is_admin(update):        
         if msg.startswith("/"): return
         pending_items[user.id]={"type":"text","text":msg}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
     if msg.startswith("/"): return

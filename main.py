@@ -714,8 +714,8 @@ async def send_as_status(item,user,context,choice):
         await context.bot.send_message(chat_id=user.id,text=t(user.id,"sent_group")); return True
     except Exception as e: await context.bot.send_message(chat_id=user.id,text=f"خطا: {e}"); return False
 async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
-    user=update.effective_user; msg=update.message.text.strip()
-    if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
+  try:
+    user=update.effective_user; msg=update.message.text.strip()    if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
     if is_admin(update):
         if msg.startswith("/"): return
         pending_items[user.id]={"type":"text","text":msg}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
@@ -828,10 +828,15 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
             txt+="\nClick to see price and sellers. Tell me your budget and country and I'll tell you where it's cheapest."
         add_to_history(user.id,"user",msg); add_to_history(user.id,"bot",txt); await update.message.reply_text(txt); return
     await context.bot.send_chat_action(chat_id=update.effective_chat.id,action="typing"); reply=get_chat_reply(user.id,user.first_name or "",msg)
-    if reply:
+       if reply:
         topic=get_topic(user.id); kb=get_keyboard_or_none(user.id,get_welcome_keyboard(user.id)) if topic in ["ask_group","register"] else None; await update.message.reply_text(reply,reply_markup=kb)
     else: await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")
-async def handle_photo(update:Update,context:ContextTypes.DEFAULT_TYPE):
+  except Exception as e:
+    print("handle_text error:", e)
+    try:
+        await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")
+    except: pass
+async def handle_photo(update:Update,context:ContextTypes.DEFAULT_TYPE):    
     user=update.effective_user
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
     photo=update.message.photo[-1]; caption=(update.message.caption or "").strip()

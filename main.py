@@ -868,11 +868,11 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
 async def handle_photo(update:Update,context:ContextTypes.DEFAULT_TYPE):    
     user=update.effective_user
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
-            if is_admin(update):
-                context.user_data["admin_photo"] = update.message.photo[-1].file_id
-                context.user_data["admin_caption"] = update.message.caption or ""
-                await update.message.reply_text("این چیه؟ 👇", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("📤 ارسال به گروه", callback_data="admin_send_group")],[InlineKeyboardButton("❌ لغو", callback_data="admin_cancel")]]))
-                return
+    if is_admin(update):
+        context.user_data["admin_photo"] = update.message.photo[-1].file_id
+        context.user_data["admin_caption"] = update.message.caption or ""
+        await update.message.reply_text("این چیه؟ 👇", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("📤 ارسال به گروه", callback_data="admin_send_group")],[InlineKeyboardButton("❌ لغو", callback_data="admin_cancel")]]))
+        return
     photo=update.message.photo[-1]; caption=(update.message.caption or "").strip()
     context.user_data["last_photo_id"] = photo.file_id
     if not caption:

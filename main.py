@@ -713,6 +713,47 @@ async def send_as_status(item,user,context,choice):
         else: await context.bot.send_message(chat_id=GROUP_ID,text=f"{item['text']}\n\n{status}")
         await context.bot.send_message(chat_id=user.id,text=t(user.id,"sent_group")); return True
     except Exception as e: await context.bot.send_message(chat_id=user.id,text=f"خطا: {e}"); return False
+def is_voice_request(text):
+    if not text:
+        return False
+    t = text.lower().strip()
+    return any(k in t for k in ["ویس", "صدا", "صوتی", "voice", "ویس بده", "ویس بفرست", "با صدا بگو"])
+
+async def send_voice_reply(update, text):
+    from gtts import gTTS
+    import os
+    lang = "fa" if any("\u0600" <= c <= "\u06FF" for c in text) else "en"
+    tts = gTTS(text=text, lang=lang)
+    path = f"/tmp/voice_{update.effective_user.id}.mp3"
+    tts.save(path)
+    with open(path, "rb") as f:
+        await update.message.reply_voice(voice=f)
+    try: os.remove(path)
+    except: pass
+
+async def handle_voice(update:Update, context:ContextTypes.DEFAULT_TYPE):
+    try:
+        voice = update.message.voice
+        file = await context.bot.get_file(voice.file_id)
+        path = f"/tmp/in_{update.effective_user.id}.ogg"
+        await file.download_to_drive(path)
+        import speech_recognition as sr
+        from pydub import AudioSegment
+        wav_path = path.replace(".ogg", ".wav")
+        AudioSegment.from_ogg(path).export(wav_path, format="wav")
+        r = sr.Recognizer()
+        with sr.AudioFile(wav_path) as source:
+            audio = r.record(source)
+            try:
+                msg = r.recognize_google(audio, language="fa-IR")
+            except:
+                msg = r.recognize_google(audio, language="en-US")
+        update.message.text = msg
+        await handle_text(update, context)
+    except Exception as e:
+        print("handle_voice error:", e)
+        await update.message.reply_text("ویس رو نشنیدم 😅 دوباره بگو")
+
 async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()

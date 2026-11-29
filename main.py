@@ -829,8 +829,8 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
             txt+="\nClick to see price and sellers. Tell me your budget and country and I'll tell you where it's cheapest."
         add_to_history(user.id,"user",msg); add_to_history(user.id,"bot",txt); await update.message.reply_text(txt); return
     await context.bot.send_chat_action(chat_id=update.effective_chat.id,action="typing"); reply=get_chat_reply(user.id,user.first_name or "",msg)
-       if reply:
-           topic=get_topic(user.id); kb=get_keyboard_or_none(user.id,get_welcome_keyboard(user.id)) if topic in ["ask_group","register"] else None; await update.message.reply_text(reply,reply_markup=kb)
+    if reply:
+        topic=get_topic(user.id); kb=get_keyboard_or_none(user.id,get_welcome_keyboard(user.id)) if topic in ["ask_group","register"] else None; await update.message.reply_text(reply,reply_markup=kb)
     else: await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")
   except Exception as e:
     print("handle_text error:", e)

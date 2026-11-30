@@ -194,7 +194,8 @@ async def edit_image_bytes(photo_bytes,edit_prompt):
         return None
     except Exception as e:
         print(f"EDIT ERROR: {e}")
-        return None    except Exception as e: print("image edit error:",e); return None
+        return None    
+    except Exception as e: print("image edit error:",e); return None
 def is_image_request(msg):
     m=msg.lower(); return any(k in m for k in ["عکس بساز","عکس بکش","تصویر بساز","عکس درست کن","یه عکس","make an image","generate image","draw","сделай картинку","нарисуй"])
 # ===== FIX ویس: فقط 1 جمله 120 کاراکتری =====

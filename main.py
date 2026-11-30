@@ -885,8 +885,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 if is_photo_edit_request(caption):
     await update.message.reply_text("🎨 دارم ادیت می‌کنم... ⏳")
     try:
-        # ... ادامه کد ادیتت اینجا ...
-        pass
+    
             file = await context.bot.get_file(photo.file_id)
             photo_bytes = await file.download_as_bytearray()
             edited = await edit_image_bytes(photo_bytes, caption)

@@ -887,7 +887,6 @@ if is_photo_edit_request(caption):
     try:
         # ... ادامه کد ادیتت اینجا ...
         pass
-          try:
             file = await context.bot.get_file(photo.file_id)
             photo_bytes = await file.download_as_bytearray()
             edited = await edit_image_bytes(photo_bytes, caption)

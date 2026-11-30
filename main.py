@@ -166,21 +166,35 @@ async def generate_image_bytes(prompt_text):
 # PART 2 - خط 121 تا 240 - بچسبون به قسمت 1
 async def edit_image_bytes(photo_bytes,edit_prompt):
     try:
-        if re.search(r'[\u0600-\u06FF]',edit_prompt):
-            if "پس" in edit_prompt and "دریا" in edit_prompt: edit_prompt_en="Change the background to a beautiful sea beach, keep all people exactly the same, same faces, same clothes, same pose"
-            elif "سیاه سفید" in edit_prompt or "سیاه‌سفید" in edit_prompt: edit_prompt_en="Make this photo black and white, keep everything else same"
-            elif "حذف" in edit_prompt or "پاک کن" in edit_prompt: edit_prompt_en=f"Edit this photo, remove the mentioned object/person, fill background naturally"
-            else:
-                try: edit_prompt_en=generate_with_fallback([f"Translate this photo edit instruction to English, short and clear, for an image editing model. Output ONLY English: {edit_prompt}"])
-                except: edit_prompt_en=edit_prompt
-        else: edit_prompt_en=edit_prompt
+        # 1. اگه کاربر گفت بسه / بی خیال، ویرایش نکن
+        EXIT_WORDS = ["بسه", "بی خیال", "ترجمه نکن", "بسه ربات", "stop", "exit", "yeter", "cancel"]
+        if any(w in edit_prompt.lower() for w in EXIT_WORDS):
+            return None
+
+        # 2. دستور خاص فارسی که خودت داشتی
+        if "پس" in edit_prompt and "دریا" in edit_prompt:
+            edit_prompt_en="Change the background to a beautiful sea beach, keep all people exactly the same, same faces, same clothes, same pose"
+        elif "سیاه سفید" in edit_prompt or "سیاه‌سفید" in edit_prompt:
+            edit_prompt_en="Make this photo black and white, keep everything else same"
+        elif "حذف" in edit_prompt or "پاک کن" in edit_prompt:
+            edit_prompt_en=f"Edit this photo, remove the mentioned object/person, fill background naturally"
+        # 3. اگه انگلیسی نبود، به هر زبانی که بود ترجمه کن به انگلیسی
+        # فارسی، ترکی، روسی، چینی، عربی - همه
+        elif not re.search(r'^[a-zA-Z0-9 ,.\s]+$', edit_prompt):
+            try: edit_prompt_en=generate_with_fallback([f"Translate this photo edit instruction to English, short and clear, for an image editing model. Output ONLY English: {edit_prompt}"])
+            except: edit_prompt_en=edit_prompt
+        else:
+            edit_prompt_en=edit_prompt
+
         print(f"EDIT: {edit_prompt} -> {edit_prompt_en}")
         img_part=genai.types.Part.from_bytes(data=bytes(photo_bytes),mime_type="image/jpeg")
         resp=client.models.generate_content(model="gemini-2.5-flash-image",contents=[f"Edit this image: {edit_prompt_en}. Keep all people exactly the same face, same clothes, same pose, same position. Only change what user asked. High quality, realistic, photorealistic.",img_part])
         for part in resp.candidates[0].content.parts:
             if getattr(part,"inline_data",None): return part.inline_data.data
         return None
-    except Exception as e: print("image edit error:",e); return None
+    except Exception as e:
+        print(f"EDIT ERROR: {e}")
+        return None    except Exception as e: print("image edit error:",e); return None
 def is_image_request(msg):
     m=msg.lower(); return any(k in m for k in ["عکس بساز","عکس بکش","تصویر بساز","عکس درست کن","یه عکس","make an image","generate image","draw","сделай картинку","нарисуй"])
 # ===== FIX ویس: فقط 1 جمله 120 کاراکتری =====

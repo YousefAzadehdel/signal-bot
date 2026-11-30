@@ -869,16 +869,25 @@ async def handle_photo(update:Update,context:ContextTypes.DEFAULT_TYPE):
     user=update.effective_user
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
     
-    photo=update.message.photo[-1]; caption=(update.message.caption or "").strip()
+   photo = update.message.photo[-1]
+caption = (update.message.caption or "").strip()
+
+# 1. اگه تو بودی -> 10 تا دکمه
+if is_admin(update):
     context.user_data["last_photo_id"] = photo.file_id
-    if not caption:
-        await update.message.reply_text("عکس رسید 📸 حالا بگو چی روش ادیت کنم؟")
-        return
-    if is_admin(update):
-        if is_photo_edit_request(caption):
-            await update.message.reply_text("🎨 دارم ادیت می‌کنم... ⏳")
-            try:
-                file=await context.bot.get_file(photo.file_id); photo_bytes=await file.download_as_bytearray(); edited=await edit_image_bytes(photo_bytes,caption)
+    pending_items[user.id] = {"type": "photo", "photo_id": photo.file_id, "caption": caption}
+    await update.message.reply_text("این چیه؟ 👇", reply_markup=get_choice_keyboard())
+    return
+
+# 2. اگه تو نبودی و درخواست ادیت بود -> ادیت کن
+if is_photo_edit_request(caption):
+    await update.message.reply_text("🎨 دارم ادیت می‌کنم... ⏳")
+    try:
+        # ... ادامه کد ادیتت اینجا ...
+        pass
+    except Exception as e:
+        await update.message.reply_text(f"خطا: {e}")
+    return                file=await context.bot.get_file(photo.file_id); photo_bytes=await file.download_as_bytearray(); edited=await edit_image_bytes(photo_bytes,caption)
                 if not edited: edited=await edit_image_bytes(photo_bytes,"Change the background to a beautiful sea beach")
                 if edited: await context.bot.send_photo(chat_id=update.effective_chat.id,photo=BytesIO(edited),caption="بفرما، ادیت شد 😊")
                 else: await update.message.reply_text("نتونستم ادیت کنم 😅 دوباره با یه جمله واضح‌تر بگو")

@@ -896,30 +896,7 @@ if is_photo_edit_request(caption):
             except Exception as e: await update.message.reply_text(f"خطا در ادیت: {e}")
             return
         pending_items[user.id]={"type":"photo","photo_id":photo.file_id,"caption":caption}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
-    if is_photo_edit_request(caption):
-        lang=get_lang(user.id)
-        if lang=="fa": wait_txt="🎨 دارم ادیت می‌کنم... ⏳"
-        elif lang=="ru": wait_txt="🎨 Редактирую... ⏳"
-        elif lang=="tr": wait_txt="🎨 Düzenliyorum... ⏳"
-        else: wait_txt="🎨 Editing... ⏳"
-        await update.message.reply_text(wait_txt)
-        try:
-            file=await context.bot.get_file(photo.file_id); photo_bytes=await file.download_as_bytearray(); edited=await edit_image_bytes(photo_bytes,caption)
-            if not edited: edited=await edit_image_bytes(photo_bytes,"Change the background to a beautiful sea beach")
-            if edited:
-                if lang=="fa": cap="بفرما، ادیت شد 😊\nاگه بازم تغییری می‌خوای، همین عکس رو با جمله جدید بفرست"
-                elif lang=="ru": cap="Готово, отредактировано 😊\nЕсли нужно еще что-то изменить, пришли это фото с новым текстом"
-                elif lang=="tr": cap="Buyur, düzenlendi 😊\nBaşka bir değişiklik istersen, bu fotoğrafı yeni cümleyle gönder"
-                else: cap="Here you go, edited 😊\nIf you want more changes, send this photo again with new text"
-                await context.bot.send_photo(chat_id=update.effective_chat.id,photo=BytesIO(edited),caption=cap); add_to_history(user.id,"user",f"[عکس برای ادیت فرستاد: {caption}]"); add_to_history(user.id,"bot","[عکس ادیت شده فرستاده شد]")
-            else:
-                if lang=="fa": fail_txt="نتونستم این بار ادیت کنم 😅 عکس رو دوباره بفرست با یه جمله ساده‌تر، مثلاً فقط بنویس «پس‌زمینه رو دریا کن»\n\nعکس‌ها ذخیره نمیشن، پس حتماً خود عکس رو دوباره بفرست."
-                elif lang=="ru": fail_txt="Не смог отредактировать в этот раз 😅 Пришли фото ещё раз с простым текстом, например «сделай фон морем»"
-                else: fail_txt="Couldn't edit this time 😅 Send the photo again with a simpler text, for example «make background sea»"
-                await update.message.reply_text(fail_txt)
-        except Exception as e: print("photo edit error:",e); await update.message.reply_text("نتونستم ادیت کنم 😅 یه عکس واضح‌تر بفرست یا جمله رو ساده‌تر بگو")
-        return
-    topic=get_topic(user.id)
+        topic=get_topic(user.id)
     if topic=="register" or is_register_help_request(caption) or any(k in caption for k in ["ثبت نام","گیر کردم","راهنماییم"]):
         await update.message.reply_text(t(user.id,"analyzing"))
         try:

@@ -887,14 +887,19 @@ if is_photo_edit_request(caption):
     try:
         # ... ادامه کد ادیتت اینجا ...
         pass
-    except Exception as e:
-        await update.message.reply_text(f"خطا: {e}")
-    return                file=await context.bot.get_file(photo.file_id); photo_bytes=await file.download_as_bytearray(); edited=await edit_image_bytes(photo_bytes,caption)
-                if not edited: edited=await edit_image_bytes(photo_bytes,"Change the background to a beautiful sea beach")
-                if edited: await context.bot.send_photo(chat_id=update.effective_chat.id,photo=BytesIO(edited),caption="بفرما، ادیت شد 😊")
-                else: await update.message.reply_text("نتونستم ادیت کنم 😅 دوباره با یه جمله واضح‌تر بگو")
-            except Exception as e: await update.message.reply_text(f"خطا در ادیت: {e}")
-            return
+          try:
+            file = await context.bot.get_file(photo.file_id)
+            photo_bytes = await file.download_as_bytearray()
+            edited = await edit_image_bytes(photo_bytes, caption)
+            if not edited:
+                edited = await edit_image_bytes(photo_bytes, "Change the background to a beautiful sea beach")
+            if edited:
+                await context.bot.send_photo(chat_id=update.effective_chat.id, photo=BytesIO(edited), caption="بفرما، ادیت شد 😊")
+            else:
+                await update.message.reply_text("نتونستم ادیت کنم 😅 دوباره با یه جمله واضح‌تر بگو")
+        except Exception as e:
+            await update.message.reply_text(f"خطا در ادیت: {e}")
+        return
         pending_items[user.id]={"type":"photo","photo_id":photo.file_id,"caption":caption}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
         topic=get_topic(user.id)
     if topic=="register" or is_register_help_request(caption) or any(k in caption for k in ["ثبت نام","گیر کردم","راهنماییم"]):

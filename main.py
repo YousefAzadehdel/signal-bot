@@ -865,19 +865,21 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
     try:
         await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")
     except: pass
-async def handle_photo(update:Update,context:ContextTypes.DEFAULT_TYPE):    
-    user=update.effective_user
-    if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
-    
-   photo = update.message.photo[-1]
-caption = (update.message.caption or "").strip()
+async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user = update.effective_user
+    if is_banned(user.id) and not is_admin(update):
+        await update.message.reply_text(TEXTS["fa"]["banned_msg"])
+        return
 
-# 1. اگه تو بودی -> 10 تا دکمه
-if is_admin(update):
-    context.user_data["last_photo_id"] = photo.file_id
-    pending_items[user.id] = {"type": "photo", "photo_id": photo.file_id, "caption": caption}
-    await update.message.reply_text("این چیه؟ 👇", reply_markup=get_choice_keyboard())
-    return
+    photo = update.message.photo[-1]
+    caption = (update.message.caption or "").strip()
+
+    # 1. اگه تو بودی -> 10 تا دکمه
+    if is_admin(update):
+        context.user_data["last_photo_id"] = photo.file_id
+        pending_items[user.id] = {"type": "photo", "photo_id": photo.file_id, "caption": caption}
+        await update.message.reply_text("این چیه؟ 👇", reply_markup=get_choice_keyboard())
+        return
 
 # 2. اگه تو نبودی و درخواست ادیت بود -> ادیت کن
 if is_photo_edit_request(caption):

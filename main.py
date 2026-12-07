@@ -8,7 +8,7 @@ from urllib.parse import quote
 from dotenv import load_dotenv
 load_dotenv()
 from google import genai
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardRemove
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardRemove , WebAppInfo
 from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters, ChatJoinRequestHandler, ChatMemberHandler
 from telegram.request import HTTPXRequest
 try:
@@ -26,6 +26,24 @@ GEMINI_KEY=os.environ.get("GEMINI_KEY","")
 GROUP_ID=-1005779452016
 ADMIN_IDS=[5386696088]
 REFERRAL_LINK="https://www.thetruetrade.io/r/37681671"
+WEBAPP_URL="https://yousefazadehdel.github.io/signal-bot/time.html"
+TIME_WORDS=["ساعت", "تاریخ", "time", "date", "сағат", "время", "час", "саат"]
+def get_user_timezone(uid):
+    return users_db.get(str(uid), {}).get("timezone")
+
+def save_user_timezone(uid, tz):
+    users_db.setdefault(str(uid), {})["timezone"] = tz
+    save_users(users_db)
+
+def get_time_in_tz(tz):
+    try:
+        r = requests.get(f"https://worldtimeapi.org/api/timezone/{tz}", timeout=5).json()
+        dt = datetime.datetime.fromisoformat(r["datetime"])
+        return dt.strftime("%H:%M:%S"), dt.strftime("%Y-%m-%d")
+    except:
+        from zoneinfo import ZoneInfo
+        now = datetime.datetime.now(ZoneInfo(tz))
+        return now.strftime("%H:%M:%S"), now.strftime("%Y-%m-%d")
 GROUP_LINK="https://t.me/+oUUtnySqTnY1M2M6"
 DATA_FILE="users.json"; BANNED_FILE="banned.json"; STATS_FILE="group_stats.json"; HISTORY_FILE="chat_history.json"; SUMMARY_FILE="chat_summary.json"
 def load_users():
@@ -755,6 +773,22 @@ async def handle_voice(update:Update, context:ContextTypes.DEFAULT_TYPE):
     except Exception as e:
         print("handle_voice error:", e)
         await update.message.reply_text("ویس رو نشنیدم 😅 دوباره بگو")
+async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    try:
+        data = json.loads(update.message.web_app_data.data)
+        tz = data.get("timezone", "UTC")
+        save_user_timezone(update.effective_user.id, tz)
+        h, d = get_time_in_tz(tz)
+        lang = get_lang(update.effective_user.id)
+        if lang == "ru":
+            txt = f"Готово! ✅\nПонял, твой часовой пояс: {tz}\n\n🕐 Сейчас у тебя: {h}\n📅 Дата: {d}"
+        elif lang == "en":
+            txt = f"Done! ✅\nGot it, your timezone is: {tz}\n\n🕐 Your time now: {h}\n📅 Date: {d}"
+        else:
+            txt = f"تموم شد! ✅\nفهمیدم تایم‌زون تو {tz} هست.\n\n🕐 الان ساعت تو: {h}\n📅 تاریخ: {d}"
+        await update.message.reply_text(txt)
+    except Exception as e:
+        print("webapp error:", e)
 
 async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
@@ -762,6 +796,29 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
     if is_admin(update):        
         if msg.startswith("/"): return
+                # --- ساعت و تاریخ: هر وقت اسمش اومد ---
+    low_msg = msg.lower()
+    if any(w in low_msg for w in TIME_WORDS):
+        if "در " not in msg and "в " not in low_msg and "in " not in low_msg:
+            tz = get_user_timezone(user.id)
+            if not tz:
+                kb = InlineKeyboardMarkup([[
+                    InlineKeyboardButton(text="⏰ تشخیص خودکار ساعت من", web_app=WebAppInfo(url=WEBAPP_URL))
+                ]])
+                lang = get_lang(user.id)
+                txt = "برای اینکه ساعت و تاریخ رو به وقت خودت بگم، یه بار اینو بزن 👇\nفقط منطقه زمانی گوشیت رو می‌خونم، نه لوکیشنت رو." if lang == "fa" else "Tap once so I can tell time in your timezone 👇"
+                await update.message.reply_text(txt, reply_markup=kb)
+                return
+            h, d = get_time_in_tz(tz)
+            lang = get_lang(user.id)
+            if lang == "ru":
+                txt = f"🕐 Сейчас у тебя ({tz}): {h}\n📅 Дата: {d}"
+            elif lang == "en":
+                txt = f"🕐 Your time ({tz}): {h}\n📅 Date: {d}"
+            else:
+                txt = f"🕐 ساعت تو ({tz}): {h}\n📅 تاریخ: {d}"
+            await update.message.reply_text(txt)
+            return
         pending_items[user.id]={"type":"text","text":msg}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
     if msg.startswith("/"): return
     if get_topic(user.id)=="translator" or is_translation_request(msg):
@@ -1119,6 +1176,6 @@ def main():
     app=Application.builder().token(BOT_TOKEN).request(request).build()
     app.add_handler(CommandHandler("start",start)); app.add_handler(CommandHandler("link",link_command)); app.add_handler(CommandHandler("reset",reset_command)); app.add_handler(CommandHandler("restart",restart_command)); app.add_handler(CommandHandler("ban",ban_command)); app.add_handler(CommandHandler("unban",unban_command)); app.add_handler(CommandHandler("stats",stats_command)); app.add_handler(CommandHandler("preview",preview_command))
     app.add_handler(CallbackQueryHandler(handle_callback)); app.add_handler(ChatJoinRequestHandler(handle_join_request)); app.add_handler(ChatMemberHandler(handle_member,ChatMemberHandler.CHAT_MEMBER))
-    app.add_handler(MessageHandler(filters.PHOTO,handle_photo)); app.add_handler(MessageHandler(filters.VOICE,handle_voice)); app.add_handler(MessageHandler(filters.AUDIO,handle_voice)); app.add_handler(MessageHandler(filters.VIDEO,handle_video)); app.add_handler(MessageHandler(filters.VIDEO_NOTE,handle_video)); app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND,handle_text))
+    app.add_handler(MessageHandler(filters.PHOTO,handle_photo)); app.add_handler(MessageHandler(filters.VOICE,handle_voice)); app.add_handler(MessageHandler(filters.AUDIO,handle_voice)); app.add_handler(MessageHandler(filters.VIDEO,handle_video)); app.add_handler(MessageHandler(filters.VIDEO_NOTE,handle_video)); app.add_handler(MessageHandler(filters.StatusUpdate.WEB_APP_DATA, handle_webapp_data)) app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND,handle_text))
     print("Bot started..."); app.run_polling(drop_pending_updates=True)
 if __name__=="__main__": main()

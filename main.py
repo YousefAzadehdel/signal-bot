@@ -770,25 +770,6 @@ async def handle_voice(update:Update, context:ContextTypes.DEFAULT_TYPE):
             except:
                 msg = r.recognize_google(audio, language="en-US")
         update.message.text = msg
-        CITY_INFO = {
-    "تهران": ("Asia/Tehran", "IR", "ایران"),
-    "tehran": ("Asia/Tehran", "IR", "ایران"),
-    "لندن": ("Europe/London", "GB", "انگلیس"),
-    "london": ("Europe/London", "GB", "انگلیس"),
-    "برلین": ("Europe/Berlin", "DE", "آلمان"),
-    "berlin": ("Europe/Berlin", "DE", "آلمان"),
-    "پاریس": ("Europe/Paris", "FR", "فرانسه"),
-    "paris": ("Europe/Paris", "FR", "فرانسه"),
-    "آلماتی": ("Asia/Almaty", "KZ", "قزاقستان"),
-    "almaty": ("Asia/Almaty", "KZ", "قزاقستان"),
-    "دبی": ("Asia/Dubai", "AE", "امارات"),
-    "dubai": ("Asia/Dubai", "AE", "امارات"),
-    "استانبول": ("Europe/Istanbul", "TR", "ترکیه"),
-    "istanbul": ("Europe/Istanbul", "TR", "ترکیه"),
-    "نیویورک": ("America/New_York", "US", "آمریکا"),
-    "new york": ("America/New_York", "US", "آمریکا"),
-}
-waiting_city = set()
         await handle_text(update, context)
     except Exception as e:
         print("handle_voice error:", e)
@@ -843,6 +824,25 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
             return
 
         if any(w in low_msg for w in TIME_WORDS):
+            CITY_INFO = {
+    "تهران": ("Asia/Tehran", "IR", "ایران"),
+    "tehran": ("Asia/Tehran", "IR", "ایران"),
+    "لندن": ("Europe/London", "GB", "انگلیس"),
+    "london": ("Europe/London", "GB", "انگلیس"),
+    "برلین": ("Europe/Berlin", "DE", "آلمان"),
+    "berlin": ("Europe/Berlin", "DE", "آلمان"),
+    "پاریس": ("Europe/Paris", "FR", "فرانسه"),
+    "paris": ("Europe/Paris", "FR", "فرانسه"),
+    "آلماتی": ("Asia/Almaty", "KZ", "قزاقستان"),
+    "almaty": ("Asia/Almaty", "KZ", "قزاقستان"),
+    "دبی": ("Asia/Dubai", "AE", "امارات"),
+    "dubai": ("Asia/Dubai", "AE", "امارات"),
+    "استانبول": ("Europe/Istanbul", "TR", "ترکیه"),
+    "istanbul": ("Europe/Istanbul", "TR", "ترکیه"),
+    "نیویورک": ("America/New_York", "US", "آمریکا"),
+    "new york": ("America/New_York", "US", "آمریکا"),
+}
+waiting_city = set()
             if str(user_id) in users_db and users_db[str(user_id)]:
                 tz = users_db[str(user_id)]
                 h, d = get_time_in_tz(tz)

@@ -952,15 +952,32 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
                 elif "aliexpress" in L: txt+=f"🌍 AliExpress: {L}\n"
                 else: txt+=f"🔗 {L}\n"
             txt+="\nروشون بزن، قیمت روز و فروشنده‌ها رو می‌بینی. بودجت و کشورت رو بگو تا دقیق‌تر بگم از کدوم سایت بگیری ارزون‌تره."
-        if lang=="ru":
+        if lang=="fa":
+            txt="بفرما، لینک مستقیم خرید از کل دنیا 👇\n\n"
+            for L in links:
+                if "digikala" in L: txt+=f"🇮🇷 دیجی‌کالا: {L}\n"
+                elif "torob" in L: txt+=f"🇮🇷 ترب: {L}\n"
+                elif "emalls" in L: txt+=f"🇮🇷 ایمالز: {L}\n"
+                elif "ozon" in L: txt+=f"🇷🇺 Ozon: {L}\n"
+                elif "wildberries" in L: txt+=f"🇷🇺 Wildberries: {L}\n"
+                elif "kaspi" in L: txt+=f"🇰🇿 Kaspi: {L}\n"
+                elif "sulpak" in L: txt+=f"🇰🇿 Sulpak: {L}\n"
+                elif "trendyol" in L: txt+=f"🇹🇷 Trendyol: {L}\n"
+                elif "hepsiburada" in L: txt+=f"🇹🇷 Hepsiburada: {L}\n"
+                elif "taobao" in L: txt+=f"🇨🇳 Taobao: {L}\n"
+                elif "amazon" in L: txt+=f"🌍 Amazon: {L}\n"
+                elif "ebay" in L: txt+=f"🌍 eBay: {L}\n"
+                elif "aliexpress" in L: txt+=f"🌍 AliExpress: {L}\n"
+                else: txt+=f"🔗 {L}\n"
+            txt+="\nروشون بزن، قیمت روز و فروشنده‌ها رو می‌بینی. بودجت و کشورت رو بگو تا دقیق‌تر بگم از کدوم سایت بگیری ارزون‌تره."
+        elif lang=="ru":
             txt="Вот прямые ссылки на покупку со всего мира 👇\n\n"
             for L in links: txt+=f"🔗 {L}\n"
             txt+="\nНажми, увидишь цену и продавцов. Скажи бюджет и страну, подскажу где дешевле."
-            if lang not in ["fa", "ru"]: 
-                txt="Here are direct buy links from all over the world 👇\n\n"
+        else:
+            txt="Here are direct buy links from all over the world 👇\n\n"
             for L in links: txt+=f"🔗 {L}\n"
             txt+="\nClick to see price and sellers. Tell me your budget and country and I'll tell you where it's cheapest."
-        add_to_history(user.id,"user",msg); add_to_history(user.id,"bot",txt); await update.message.reply_text(txt); return
         await context.bot.send_chat_action(chat_id=update.effective_chat.id,action="typing"); reply=get_chat_reply(user.id,user.first_name or "",msg)
         if reply:
             topic=get_topic(user.id); kb=get_keyboard_or_none(user.id,get_welcome_keyboard(user.id)) if topic in ["ask_group","register"] else None; await update.message.reply_text(reply,reply_markup=kb)

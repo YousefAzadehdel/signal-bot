@@ -955,8 +955,8 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
         elif lang=="ru":
             txt="Вот прямые ссылки на покупку со всего мира 👇\n\n"
             for L in links: txt+=f"🔗 {L}\n"
-            txt+="\nНажми, увидишь цену и продавцов. Скажи бюджет и страну, подскажу где дешевле."
-             else:
+                txt+="\nНажми, увидишь цену и продавцов. Скажи бюджет и страну, подскажу где дешевле."
+            else:
             txt="Here are direct buy links from all over the world 👇\n\n"
             for L in links: txt+=f"🔗 {L}\n"
             txt+="\nClick to see price and sellers. Tell me your budget and country and I'll tell you where it's cheapest."

@@ -814,7 +814,7 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
-            user_id = user.id
+    user_id = user.id
     low_msg = msg.lower()
     # --- ساعت برای همه، قبل از ادمین ---
     if user_id in waiting_city:

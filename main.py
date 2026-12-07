@@ -965,7 +965,7 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if reply:
         topic=get_topic(user.id); kb=get_keyboard_or_none(user.id,get_welcome_keyboard(user.id)) if topic in ["ask_group","register"] else None; await update.message.reply_text(reply,reply_markup=kb)
     else: await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")
-  except Exception as e:
+    except Exception as e:
     print("handle_text error:", e)
     try:
         await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")

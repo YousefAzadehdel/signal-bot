@@ -835,65 +835,14 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
     except Exception as e:
         print("webapp error:", e)
 
-async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
-  try:
-    user=update.effective_user; msg=update.message.text.strip()
-    if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
-    user_id = user.id
-    low_msg = msg.lower()
-    # --- ساعت برای همه، قبل از ادمین ---
     if user_id in waiting_city:
-        found = False
-        for city, (tz_name, country, country_fa) in CITY_INFO.items():
-            if city in low_msg:
-                found = True
-                waiting_city.remove(user_id)
-                users_db[str(user_id)] = tz_name
-                save_users_db()
-                now = datetime.now(ZoneInfo(tz_name))
-                await update.message.reply_text(f"🕐 ساعت تو {city}: {now.strftime('%H:%M')}")
-                return
-        if not found:
-            await update.message.reply_text("این شهر رو نشناختم، یه شهر دیگه بگو مثل: لندن, پاریس, تهران")
-            return
-    if any(w in low_msg for w in TIME_WORDS):
-        if str(user_id) in users_db:
-            tz = users_db[str(user_id)]
-            h, d = get_time_in_tz(tz)
-            await update.message.reply_text(f"🕐 ساعت تو {tz}: {h}\n📅 تاریخ: {d}")
+        waiting_city.remove(user_id)
+        result = get_time_for_any_city(msg)
+        if result:
+            await update.message.reply_text(result)
         else:
-            waiting_city.add(user_id)
-            await update.message.reply_text("اسم شهرت رو بگو مثل: لندن")
+            await update.message.reply_text("این شهر رو نشناختم، یه شهر دیگه بگو مثل: لندن, پاریس, تهران")
         return
-
-    if is_admin(update):        
-        if msg.startswith("/"): return
-         # --- ساعت و تاریخ و مناسبت با اسم شهر ---
-        if user_id in waiting_city:
-            found = False
-            for city, (tz_name, country, country_fa) in CITY_INFO.items():
-                if city in low_msg:
-                    found = True
-                    waiting_city.remove(user_id)
-                    users_db[str(user_id)] = tz_name
-                    save_users_db()
-                    now = datetime.now(ZoneInfo(tz_name))
-                    event = "امروز مناسبت خاصی نیست"
-                    try:
-                        r = requests.get(f"https://date.nager.at/api/v3/PublicHolidays/{now.year}/{country}", timeout=5)
-                        for h in r.json():
-                            if h["date"] == now.strftime("%Y-%m-%d"):
-                                event = h.get("localName") or h.get("name")
-                                break
-                    except:
-                        pass
-                    weekdays = ["دوشنبه","سه‌شنبه","چهارشنبه","پنج‌شنبه","جمعه","شنبه","یک‌شنبه"]
-                    wd = weekdays[now.weekday()]
-                    await update.message.reply_text(f"✅ شهرت رو روی {city} ({country_fa}) تنظیم کردم.\n\n🕐 ساعت: {now.strftime('%H:%M')}\n📅 تاریخ: {now.strftime('%Y-%m-%d')} - {wd}\n🎉 مناسبت امروز در {country_fa}: {event}")
-                    return
-            await update.message.reply_text("این شهر رو نشناختم، یه شهر دیگه بگو، مثلاً: لندن، برلین، تهران")
-            return
-
         if any(w in low_msg for w in TIME_WORDS):
             if str(user_id) in users_db and users_db[str(user_id)]:
                 tz = users_db[str(user_id)]
@@ -1133,7 +1082,13 @@ async def handle_video(update:Update,context:ContextTypes.DEFAULT_TYPE):
         prompt=f"You are Rahavard, a friendly Telegram assistant. Watch VIDEO CAREFULLY - SEE and HEAR. Reply ONLY in {lang_name}. NEVER greet again. If caption is question, answer COMPLETELY: direct answer + why + how + example + next step, 8-10 lines. If no caption, say in 1-2 lines what is happening, then useful comment. If dark / no sound / unclear, say honestly, don't guess. HISTORY:\n{history_text}\nCAPTION:\n{user_q}\nReply in {lang_name} ONLY:"
         raw=generate_with_fallback([prompt,video_part]); cleaned=clean_all_replies(raw,is_first_message=False); add_to_history(user.id,"user",f"[ویدیو فرستاد: {user_q}]"); add_to_history(user.id,"bot",cleaned)
         if is_admin(update): pending_items[user.id]={"type":"text","text":f"[ویدیو] {cleaned}"}; await update.message.reply_text(f"{cleaned}\n\nاین چیه؟ 👇",reply_markup=get_choice_keyboard()); return
-        await update.message.reply_text(cleaned)
+            if user_id in waiting_city:
+            waiting_city.remove(user_id)
+            result = get_time_for_any_city(cleaned)
+            if result:
+                await update.message.reply_text(result)
+            else:
+                await update.message.reply_text("این شهر رو نشناختم، یه شهر دیگه بگو، مثلاً: لندن، برلین، تهران")
     except Exception as e: print("video error:",e); await update.message.reply_text("ویدیو رو دیدم ولی نتونستم خوب بخونمش 😅 یه کلیپ کوتاه‌تر و واضح‌تر بفرست یا بگو توی ویدیو چی میگی؟")
 # ===== FIX کشویی‌ها =====
 async def handle_callback(update:Update,context:ContextTypes.DEFAULT_TYPE):

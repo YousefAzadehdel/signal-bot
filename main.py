@@ -814,6 +814,33 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
+            user_id = user.id
+    low_msg = msg.lower()
+    # --- ساعت برای همه، قبل از ادمین ---
+    if user_id in waiting_city:
+        found = False
+        for city, (tz_name, country, country_fa) in CITY_INFO.items():
+            if city in low_msg:
+                found = True
+                waiting_city.remove(user_id)
+                users_db[str(user_id)] = tz_name
+                save_users_db()
+                now = datetime.now(ZoneInfo(tz_name))
+                await update.message.reply_text(f"🕐 ساعت تو {city}: {now.strftime('%H:%M')}")
+                return
+        if not found:
+            await update.message.reply_text("این شهر رو نشناختم، یه شهر دیگه بگو مثل: لندن, پاریس, تهران")
+            return
+    if any(w in low_msg for w in TIME_WORDS):
+        if str(user_id) in users_db:
+            tz = users_db[str(user_id)]
+            h, d = get_time_in_tz(tz)
+            await update.message.reply_text(f"🕐 ساعت تو {tz}: {h}\n📅 تاریخ: {d}")
+        else:
+            waiting_city.add(user_id)
+            await update.message.reply_text("اسم شهرت رو بگو مثل: لندن")
+        return
+
     if is_admin(update):        
         if msg.startswith("/"): return
          # --- ساعت و تاریخ و مناسبت با اسم شهر ---

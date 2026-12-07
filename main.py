@@ -669,7 +669,8 @@ async def start(update:Update,context:ContextTypes.DEFAULT_TYPE):
     if is_admin(update): await update.message.reply_text("سلام ادمین!\nسیگنال رو بفرست تا بفرستم توی گروه ✅\n/link - رفرال\n/stats - آمار\n/preview - پیش‌نمایش\n/ban <id> - بن کردن\n/unban <id> - آزاد کردن\n/restart - ریستارت"); return
     if is_banned(user.id): await update.message.reply_text(TEXTS["fa"]["banned_msg"]+"\n\n"+TEXTS["en"]["banned_msg"]+"\n\n"+TEXTS["ru"]["banned_msg"]); return
     uid=str(user.id)
-    if users_db.get(uid,{}).get("registered") and users_db.get(uid,{}).get("status")!="rejected":
+        u = users_db.get(uid, {})
+    if isinstance(u, dict) and u.get("registered") and u.get("status") != "rejected":
         if users_db.get(uid,{}).get("status")=="approved_by_admin":
             fresh=await get_fresh_group_link(context,user.id); await update.message.reply_text(f"👥 {fresh}",reply_markup=get_keyboard_or_none(user.id,get_group_keyboard(fresh,user.id))); return
         await update.message.reply_text(t(user.id,"already_registered")); return

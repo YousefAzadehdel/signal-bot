@@ -5,16 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding:40px;">
-<h3>⏰ در حال تشخیص ساعت شما...</h3>
+<body style="font-family:sans-serif;text-align:center;padding:40px;background:#fff;color:#000;">
+<h3>⏰ تشخیص ساعت شما</h3>
+<p id="tz">در حال تشخیص...</p>
+<button id="btn" style="padding:15px 30px;font-size:18px;background:#2ea5ff;color:#fff;border:none;border-radius:10px;">تایید و ارسال ساعت من ✅</button>
 <script>
 Telegram.WebApp.ready();
-try {
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+Telegram.WebApp.expand();
+let tz = "UTC";
+try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch(e){}
+document.getElementById('tz').innerText = "منطقه زمانی شما: " + tz;
+function send() {
   Telegram.WebApp.sendData(JSON.stringify({timezone: tz}));
-} catch(e) {
-  Telegram.WebApp.sendData(JSON.stringify({timezone: "UTC"}));
+  setTimeout(()=>{ Telegram.WebApp.close(); }, 500);
 }
+document.getElementById('btn').onclick = send;
+setTimeout(send, 1500);
 </script>
 </body>
 </html>

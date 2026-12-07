@@ -31,6 +31,29 @@ ADMIN_IDS=[5386696088]
 REFERRAL_LINK="https://www.thetruetrade.io/r/37681671"
 WEBAPP_URL="https://yousefazadehdel.github.io/signal-bot/time.html"
 TIME_WORDS=["ساعت", "تاریخ", "time", "date", "сағат", "время", "час", "саат"]
+def get_time_for_any_city(city_name):
+    try:
+        r = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={"q": city_name, "format": "json", "limit": 1},
+            headers={"User-Agent": "telegram-time-bot"},
+            timeout=10
+        ).json()
+        if not r:
+            return None
+        lat = float(r[0]["lat"])
+        lon = float(r[0]["lon"])
+        display = r[0]["display_name"].split(",")[0]
+        tf = TimezoneFinder()
+        tz_name = tf.timezone_at(lng=lon, lat=lat)
+        if not tz_name:
+            return None
+        now = datetime.now(ZoneInfo(tz_name))
+        return f"ساعت تو {city_name} ({display}):\n{now.strftime('%H:%M:%S')}\nتاریخ: {now.strftime('%d-%m-%Y')}"
+    except Exception as e:
+        print("CITY ERROR:", e)
+        return None
+
 CITY_INFO = {
     "تهران": ("Asia/Tehran", "IR", "ایران"),
     "tehran": ("Asia/Tehran", "IR", "ایران"),

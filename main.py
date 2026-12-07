@@ -1,7 +1,4 @@
 # main.py - Rahavard - FIXED 998 lines - PART 1 / 8
-import requests
-from timezonefinder import TimezoneFinder
-import requests
 import edge_tts
 import requests
 from flask import Flask
@@ -31,48 +28,6 @@ ADMIN_IDS=[5386696088]
 REFERRAL_LINK="https://www.thetruetrade.io/r/37681671"
 WEBAPP_URL="https://yousefazadehdel.github.io/signal-bot/time.html"
 TIME_WORDS=["ساعت", "تاریخ", "time", "date", "сағат", "время", "час", "саат"]
-def get_time_for_any_city(city_name):
-    try:
-        r = requests.get(
-            "https://nominatim.openstreetmap.org/search",
-            params={"q": city_name, "format": "json", "limit": 1},
-            headers={"User-Agent": "telegram-time-bot"},
-            timeout=10
-        ).json()
-        if not r:
-            return None
-        lat = float(r[0]["lat"])
-        lon = float(r[0]["lon"])
-        display = r[0]["display_name"].split(",")[0]
-        tf = TimezoneFinder()
-        tz_name = tf.timezone_at(lng=lon, lat=lat)
-        if not tz_name:
-            return None
-        now = datetime.now(ZoneInfo(tz_name))
-        return f"ساعت تو {city_name} ({display}):\n{now.strftime('%H:%M:%S')}\nتاریخ: {now.strftime('%d-%m-%Y')}"
-    except Exception as e:
-        print("CITY ERROR:", e)
-        return None
-
-CITY_INFO = {
-    "تهران": ("Asia/Tehran", "IR", "ایران"),
-    "tehran": ("Asia/Tehran", "IR", "ایران"),
-    "لندن": ("Europe/London", "GB", "انگلیس"),
-    "london": ("Europe/London", "GB", "انگلیس"),
-    "برلین": ("Europe/Berlin", "DE", "آلمان"),
-    "berlin": ("Europe/Berlin", "DE", "آلمان"),
-    "پاریس": ("Europe/Paris", "FR", "فرانسه"),
-    "paris": ("Europe/Paris", "FR", "فرانسه"),
-    "آلماتی": ("Asia/Almaty", "KZ", "قزاقستان"),
-    "almaty": ("Asia/Almaty", "KZ", "قزاقستان"),
-    "دبی": ("Asia/Dubai", "AE", "امارات"),
-    "dubai": ("Asia/Dubai", "AE", "امارات"),
-    "استانبول": ("Europe/Istanbul", "TR", "ترکیه"),
-    "istanbul": ("Europe/Istanbul", "TR", "ترکیه"),
-    "نیویورک": ("America/New_York", "US", "آمریکا"),
-    "new york": ("America/New_York", "US", "آمریکا"),
-}
-waiting_city = set()
 def get_user_timezone(uid):
     return users_db.get(str(uid), {}).get("timezone")
 
@@ -669,8 +624,7 @@ async def start(update:Update,context:ContextTypes.DEFAULT_TYPE):
     if is_admin(update): await update.message.reply_text("سلام ادمین!\nسیگنال رو بفرست تا بفرستم توی گروه ✅\n/link - رفرال\n/stats - آمار\n/preview - پیش‌نمایش\n/ban <id> - بن کردن\n/unban <id> - آزاد کردن\n/restart - ریستارت"); return
     if is_banned(user.id): await update.message.reply_text(TEXTS["fa"]["banned_msg"]+"\n\n"+TEXTS["en"]["banned_msg"]+"\n\n"+TEXTS["ru"]["banned_msg"]); return
     uid=str(user.id)
-    u = users_db.get(uid, {})
-    if isinstance(u, dict) and u.get("registered") and u.get("status") != "rejected":
+    if users_db.get(uid,{}).get("registered") and users_db.get(uid,{}).get("status")!="rejected":
         if users_db.get(uid,{}).get("status")=="approved_by_admin":
             fresh=await get_fresh_group_link(context,user.id); await update.message.reply_text(f"👥 {fresh}",reply_markup=get_keyboard_or_none(user.id,get_group_keyboard(fresh,user.id))); return
         await update.message.reply_text(t(user.id,"already_registered")); return
@@ -836,22 +790,34 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
     except Exception as e:
         print("webapp error:", e)
 
-    if user_id in waiting_city:
-        waiting_city.remove(user_id)
-        result = get_time_for_any_city(msg)
-        if result:
-            await update.message.reply_text(result)
-        else:
-            await update.message.reply_text("این شهر رو نشناختم، یه شهر دیگه بگو مثل: لندن, پاریس, تهران")
-        return
-        if any(w in low_msg for w in TIME_WORDS):
-            if str(user_id) in users_db and users_db[str(user_id)]:
-                tz = users_db[str(user_id)]
-                h, d = get_time_in_tz(tz)
-                await update.message.reply_text(f"🕐 ساعت تو ({tz}): {h}\n📅 تاریخ: {d}")
+async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
+  try:
+    user=update.effective_user; msg=update.message.text.strip()
+    if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
+    if is_admin(update):        
+        if msg.startswith("/"): return
+                # --- ساعت و تاریخ: هر وقت اسمش اومد ---
+    low_msg = msg.lower()
+    if any(w in low_msg for w in TIME_WORDS):
+        if "در " not in msg and "в " not in low_msg and "in " not in low_msg:
+            tz = get_user_timezone(user.id)
+            if not tz:
+                kb = InlineKeyboardMarkup([[
+                    InlineKeyboardButton(text="⏰ تشخیص خودکار ساعت من", web_app=WebAppInfo(url=WEBAPP_URL))
+                ]])
+                lang = get_lang(user.id)
+                txt = "برای اینکه ساعت و تاریخ رو به وقت خودت بگم، یه بار اینو بزن 👇\nفقط منطقه زمانی گوشیت رو می‌خونم، نه لوکیشنت رو." if lang == "fa" else "Tap once so I can tell time in your timezone 👇"
+                await update.message.reply_text(txt, reply_markup=kb)
+                return
+            h, d = get_time_in_tz(tz)
+            lang = get_lang(user.id)
+            if lang == "ru":
+                txt = f"🕐 Сейчас у тебя ({tz}): {h}\n📅 Дата: {d}"
+            elif lang == "en":
+                txt = f"🕐 Your time ({tz}): {h}\n📅 Date: {d}"
             else:
-                waiting_city.add(user_id)
-                await update.message.reply_text("اسم شهرت رو بگو، مثلاً: لندن")
+                txt = f"🕐 ساعت تو ({tz}): {h}\n📅 تاریخ: {d}"
+            await update.message.reply_text(txt)
             return
         pending_items[user.id]={"type":"text","text":msg}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
     if msg.startswith("/"): return
@@ -953,24 +919,6 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
                 elif "aliexpress" in L: txt+=f"🌍 AliExpress: {L}\n"
                 else: txt+=f"🔗 {L}\n"
             txt+="\nروشون بزن، قیمت روز و فروشنده‌ها رو می‌بینی. بودجت و کشورت رو بگو تا دقیق‌تر بگم از کدوم سایت بگیری ارزون‌تره."
-        if lang=="fa":
-            txt="بفرما، لینک مستقیم خرید از کل دنیا 👇\n\n"
-            for L in links:
-                if "digikala" in L: txt+=f"🇮🇷 دیجی‌کالا: {L}\n"
-                elif "torob" in L: txt+=f"🇮🇷 ترب: {L}\n"
-                elif "emalls" in L: txt+=f"🇮🇷 ایمالز: {L}\n"
-                elif "ozon" in L: txt+=f"🇷🇺 Ozon: {L}\n"
-                elif "wildberries" in L: txt+=f"🇷🇺 Wildberries: {L}\n"
-                elif "kaspi" in L: txt+=f"🇰🇿 Kaspi: {L}\n"
-                elif "sulpak" in L: txt+=f"🇰🇿 Sulpak: {L}\n"
-                elif "trendyol" in L: txt+=f"🇹🇷 Trendyol: {L}\n"
-                elif "hepsiburada" in L: txt+=f"🇹🇷 Hepsiburada: {L}\n"
-                elif "taobao" in L: txt+=f"🇨🇳 Taobao: {L}\n"
-                elif "amazon" in L: txt+=f"🌍 Amazon: {L}\n"
-                elif "ebay" in L: txt+=f"🌍 eBay: {L}\n"
-                elif "aliexpress" in L: txt+=f"🌍 AliExpress: {L}\n"
-                else: txt+=f"🔗 {L}\n"
-            txt+="\nروشون بزن، قیمت روز و فروشنده‌ها رو می‌بینی. بودجت و کشورت رو بگو تا دقیق‌تر بگم از کدوم سایت بگیری ارزون‌تره."
         elif lang=="ru":
             txt="Вот прямые ссылки на покупку со всего мира 👇\n\n"
             for L in links: txt+=f"🔗 {L}\n"
@@ -979,16 +927,16 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
             txt="Here are direct buy links from all over the world 👇\n\n"
             for L in links: txt+=f"🔗 {L}\n"
             txt+="\nClick to see price and sellers. Tell me your budget and country and I'll tell you where it's cheapest."
-        await context.bot.send_chat_action(chat_id=update.effective_chat.id,action="typing"); reply=get_chat_reply(user.id,user.first_name or "",msg)
-        if reply:
-            topic=get_topic(user.id); kb=get_keyboard_or_none(user.id,get_welcome_keyboard(user.id)) if topic in ["ask_group","register"] else None; await update.message.reply_text(reply,reply_markup=kb)
-        else: await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")
-    except Exception as e:
-        print("handle_text error:", e)
-        try:
-            await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")
-        except: pass
-
+        add_to_history(user.id,"user",msg); add_to_history(user.id,"bot",txt); await update.message.reply_text(txt); return
+    await context.bot.send_chat_action(chat_id=update.effective_chat.id,action="typing"); reply=get_chat_reply(user.id,user.first_name or "",msg)
+    if reply:
+        topic=get_topic(user.id); kb=get_keyboard_or_none(user.id,get_welcome_keyboard(user.id)) if topic in ["ask_group","register"] else None; await update.message.reply_text(reply,reply_markup=kb)
+    else: await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")
+  except Exception as e:
+    print("handle_text error:", e)
+    try:
+        await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")
+    except: pass
 async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
     if is_banned(user.id) and not is_admin(update):
@@ -1101,13 +1049,7 @@ async def handle_video(update:Update,context:ContextTypes.DEFAULT_TYPE):
         prompt=f"You are Rahavard, a friendly Telegram assistant. Watch VIDEO CAREFULLY - SEE and HEAR. Reply ONLY in {lang_name}. NEVER greet again. If caption is question, answer COMPLETELY: direct answer + why + how + example + next step, 8-10 lines. If no caption, say in 1-2 lines what is happening, then useful comment. If dark / no sound / unclear, say honestly, don't guess. HISTORY:\n{history_text}\nCAPTION:\n{user_q}\nReply in {lang_name} ONLY:"
         raw=generate_with_fallback([prompt,video_part]); cleaned=clean_all_replies(raw,is_first_message=False); add_to_history(user.id,"user",f"[ویدیو فرستاد: {user_q}]"); add_to_history(user.id,"bot",cleaned)
         if is_admin(update): pending_items[user.id]={"type":"text","text":f"[ویدیو] {cleaned}"}; await update.message.reply_text(f"{cleaned}\n\nاین چیه؟ 👇",reply_markup=get_choice_keyboard()); return
-            if user_id in waiting_city:
-            waiting_city.remove(user_id)
-            result = get_time_for_any_city(cleaned)
-            if result:
-                await update.message.reply_text(result)
-            else:
-                await update.message.reply_text("این شهر رو نشناختم، یه شهر دیگه بگو، مثلاً: لندن، برلین، تهران")
+        await update.message.reply_text(cleaned)
     except Exception as e: print("video error:",e); await update.message.reply_text("ویدیو رو دیدم ولی نتونستم خوب بخونمش 😅 یه کلیپ کوتاه‌تر و واضح‌تر بفرست یا بگو توی ویدیو چی میگی؟")
 # ===== FIX کشویی‌ها =====
 async def handle_callback(update:Update,context:ContextTypes.DEFAULT_TYPE):

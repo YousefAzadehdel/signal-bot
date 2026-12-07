@@ -29,6 +29,25 @@ ADMIN_IDS=[5386696088]
 REFERRAL_LINK="https://www.thetruetrade.io/r/37681671"
 WEBAPP_URL="https://yousefazadehdel.github.io/signal-bot/time.html"
 TIME_WORDS=["ساعت", "تاریخ", "time", "date", "сағат", "время", "час", "саат"]
+CITY_INFO = {
+    "تهران": ("Asia/Tehran", "IR", "ایران"),
+    "tehran": ("Asia/Tehran", "IR", "ایران"),
+    "لندن": ("Europe/London", "GB", "انگلیس"),
+    "london": ("Europe/London", "GB", "انگلیس"),
+    "برلین": ("Europe/Berlin", "DE", "آلمان"),
+    "berlin": ("Europe/Berlin", "DE", "آلمان"),
+    "پاریس": ("Europe/Paris", "FR", "فرانسه"),
+    "paris": ("Europe/Paris", "FR", "فرانسه"),
+    "آلماتی": ("Asia/Almaty", "KZ", "قزاقستان"),
+    "almaty": ("Asia/Almaty", "KZ", "قزاقستان"),
+    "دبی": ("Asia/Dubai", "AE", "امارات"),
+    "dubai": ("Asia/Dubai", "AE", "امارات"),
+    "استانبول": ("Europe/Istanbul", "TR", "ترکیه"),
+    "istanbul": ("Europe/Istanbul", "TR", "ترکیه"),
+    "نیویورک": ("America/New_York", "US", "آمریکا"),
+    "new york": ("America/New_York", "US", "آمریکا"),
+}
+waiting_city = set()
 def get_user_timezone(uid):
     return users_db.get(str(uid), {}).get("timezone")
 
@@ -824,25 +843,6 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
             return
 
         if any(w in low_msg for w in TIME_WORDS):
-            CITY_INFO = {
-    "تهران": ("Asia/Tehran", "IR", "ایران"),
-    "tehran": ("Asia/Tehran", "IR", "ایران"),
-    "لندن": ("Europe/London", "GB", "انگلیس"),
-    "london": ("Europe/London", "GB", "انگلیس"),
-    "برلین": ("Europe/Berlin", "DE", "آلمان"),
-    "berlin": ("Europe/Berlin", "DE", "آلمان"),
-    "پاریس": ("Europe/Paris", "FR", "فرانسه"),
-    "paris": ("Europe/Paris", "FR", "فرانسه"),
-    "آلماتی": ("Asia/Almaty", "KZ", "قزاقستان"),
-    "almaty": ("Asia/Almaty", "KZ", "قزاقستان"),
-    "دبی": ("Asia/Dubai", "AE", "امارات"),
-    "dubai": ("Asia/Dubai", "AE", "امارات"),
-    "استانبول": ("Europe/Istanbul", "TR", "ترکیه"),
-    "istanbul": ("Europe/Istanbul", "TR", "ترکیه"),
-    "نیویورک": ("America/New_York", "US", "آمریکا"),
-    "new york": ("America/New_York", "US", "آمریکا"),
-}
-waiting_city = set()
             if str(user_id) in users_db and users_db[str(user_id)]:
                 tz = users_db[str(user_id)]
                 h, d = get_time_in_tz(tz)
@@ -850,16 +850,6 @@ waiting_city = set()
             else:
                 waiting_city.add(user_id)
                 await update.message.reply_text("اسم شهرت رو بگو، مثلاً: لندن")
-            return
-            h, d = get_time_in_tz(tz)
-            lang = get_lang(user.id)
-            if lang == "ru":
-                txt = f"🕐 Сейчас у тебя ({tz}): {h}\n📅 Дата: {d}"
-            elif lang == "en":
-                txt = f"🕐 Your time ({tz}): {h}\n📅 Date: {d}"
-            else:
-                txt = f"🕐 ساعت تو ({tz}): {h}\n📅 تاریخ: {d}"
-            await update.message.reply_text(txt)
             return
         pending_items[user.id]={"type":"text","text":msg}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
     if msg.startswith("/"): return

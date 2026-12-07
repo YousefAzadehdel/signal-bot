@@ -1,4 +1,5 @@
 # main.py - Rahavard - FIXED 998 lines - PART 1 / 8
+import requests
 import edge_tts
 import requests
 from flask import Flask
@@ -769,6 +770,25 @@ async def handle_voice(update:Update, context:ContextTypes.DEFAULT_TYPE):
             except:
                 msg = r.recognize_google(audio, language="en-US")
         update.message.text = msg
+        CITY_INFO = {
+    "تهران": ("Asia/Tehran", "IR", "ایران"),
+    "tehran": ("Asia/Tehran", "IR", "ایران"),
+    "لندن": ("Europe/London", "GB", "انگلیس"),
+    "london": ("Europe/London", "GB", "انگلیس"),
+    "برلین": ("Europe/Berlin", "DE", "آلمان"),
+    "berlin": ("Europe/Berlin", "DE", "آلمان"),
+    "پاریس": ("Europe/Paris", "FR", "فرانسه"),
+    "paris": ("Europe/Paris", "FR", "فرانسه"),
+    "آلماتی": ("Asia/Almaty", "KZ", "قزاقستان"),
+    "almaty": ("Asia/Almaty", "KZ", "قزاقستان"),
+    "دبی": ("Asia/Dubai", "AE", "امارات"),
+    "dubai": ("Asia/Dubai", "AE", "امارات"),
+    "استانبول": ("Europe/Istanbul", "TR", "ترکیه"),
+    "istanbul": ("Europe/Istanbul", "TR", "ترکیه"),
+    "نیویورک": ("America/New_York", "US", "آمریکا"),
+    "new york": ("America/New_York", "US", "آمریکا"),
+}
+waiting_city = set()
         await handle_text(update, context)
     except Exception as e:
         print("handle_voice error:", e)
@@ -796,19 +816,41 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
     if is_admin(update):        
         if msg.startswith("/"): return
-                # --- ساعت و تاریخ: هر وقت اسمش اومد ---
-    low_msg = msg.lower()
-    if any(w in low_msg for w in TIME_WORDS):
-        if "در " not in msg and "в " not in low_msg and "in " not in low_msg:
-            tz = get_user_timezone(user.id)
-            if not tz:
-                kb = InlineKeyboardMarkup([[
-                    InlineKeyboardButton(text="⏰ تشخیص خودکار ساعت من", web_app=WebAppInfo(url=WEBAPP_URL))
-                ]])
-                lang = get_lang(user.id)
-                txt = "برای اینکه ساعت و تاریخ رو به وقت خودت بگم، یه بار اینو بزن 👇\nفقط منطقه زمانی گوشیت رو می‌خونم، نه لوکیشنت رو." if lang == "fa" else "Tap once so I can tell time in your timezone 👇"
-                await update.message.reply_text(txt, reply_markup=kb)
-                return
+         # --- ساعت و تاریخ و مناسبت با اسم شهر ---
+        if user_id in waiting_city:
+            found = False
+            for city, (tz_name, country, country_fa) in CITY_INFO.items():
+                if city in low_msg:
+                    found = True
+                    waiting_city.remove(user_id)
+                    users_db[str(user_id)] = tz_name
+                    save_users_db()
+                    now = datetime.now(ZoneInfo(tz_name))
+                    event = "امروز مناسبت خاصی نیست"
+                    try:
+                        r = requests.get(f"https://date.nager.at/api/v3/PublicHolidays/{now.year}/{country}", timeout=5)
+                        for h in r.json():
+                            if h["date"] == now.strftime("%Y-%m-%d"):
+                                event = h.get("localName") or h.get("name")
+                                break
+                    except:
+                        pass
+                    weekdays = ["دوشنبه","سه‌شنبه","چهارشنبه","پنج‌شنبه","جمعه","شنبه","یک‌شنبه"]
+                    wd = weekdays[now.weekday()]
+                    await update.message.reply_text(f"✅ شهرت رو روی {city} ({country_fa}) تنظیم کردم.\n\n🕐 ساعت: {now.strftime('%H:%M')}\n📅 تاریخ: {now.strftime('%Y-%m-%d')} - {wd}\n🎉 مناسبت امروز در {country_fa}: {event}")
+                    return
+            await update.message.reply_text("این شهر رو نشناختم، یه شهر دیگه بگو، مثلاً: لندن، برلین، تهران")
+            return
+
+        if any(w in low_msg for w in TIME_WORDS):
+            if str(user_id) in users_db and users_db[str(user_id)]:
+                tz = users_db[str(user_id)]
+                h, d = get_time_in_tz(tz)
+                await update.message.reply_text(f"🕐 ساعت تو ({tz}): {h}\n📅 تاریخ: {d}")
+            else:
+                waiting_city.add(user_id)
+                await update.message.reply_text("اسم شهرت رو بگو، مثلاً: لندن")
+            return
             h, d = get_time_in_tz(tz)
             lang = get_lang(user.id)
             if lang == "ru":

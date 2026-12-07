@@ -956,7 +956,7 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
             txt="Вот прямые ссылки на покупку со всего мира 👇\n\n"
             for L in links: txt+=f"🔗 {L}\n"
             txt+="\nНажми, увидишь цену и продавцов. Скажи бюджет и страну, подскажу где дешевле."
-        else:
+             else:
             txt="Here are direct buy links from all over the world 👇\n\n"
             for L in links: txt+=f"🔗 {L}\n"
             txt+="\nClick to see price and sellers. Tell me your budget and country and I'll tell you where it's cheapest."
@@ -969,7 +969,9 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
         print("handle_text error:", e)
         try:
             await update.message.reply_text("ببخشید، یه لحظه قطع شد 😅 دوباره بگو")
-        except: passasync def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        except: pass
+
+async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
     if is_banned(user.id) and not is_admin(update):
         await update.message.reply_text(TEXTS["fa"]["banned_msg"])

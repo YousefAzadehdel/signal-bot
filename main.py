@@ -68,6 +68,18 @@ def get_time_in_tz(tz):
     hij = convert.Gregorian(now.year, now.month, now.day).to_hijri()
     hijri = f"{hij.day} {HIJRI_MONTHS[hij.month-1]} {hij.year}"
     event = PERSIAN_EVENTS.get((jd.month, jd.day), "")
+def get_all_dates(tz_name):
+    from zoneinfo import ZoneInfo
+    from datetime import datetime
+    import jdatetime
+    from hijri_converter import convert
+    now = datetime.now(ZoneInfo(tz_name))
+    greg = now.strftime("%d %B %Y")
+    jd = jdatetime.datetime.fromgregorian(datetime=now)
+    shamsi = f"{jd.day} {FA_MONTHS[jd.month-1]} {jd.year}"
+    hij = convert.Gregorian(now.year, now.month, now.day).to_hijri()
+    hijri = f"{hij.day} {HIJRI_MONTHS[hij.month-1]} {hij.year}"
+    event = PERSIAN_EVENTS.get((jd.month, jd.day), "")
     return now.strftime("%H:%M"), greg, shamsi, hijri, event
 def load_users():
     try:

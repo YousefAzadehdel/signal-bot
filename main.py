@@ -27,7 +27,7 @@ GRُOUP_ID=-1005779452016
 ADMIN_IDS=[5386696088]
 REFERRAL_LINK="https://www.thetruetrade.io/r/37681671"
 WEBAPP_URL="https://yousefazadehdel.github.io/signal-bot/time.html"
-           GROUP_LINK="https://t.me/+oUUtnySqTnY1M2M6"
+GROUP_LINK="https://t.me/+oUUtnySqTnY1M2M6"
 DATA_FILE="users.json"; BANNED_FILE="banned.json"; STATS_FILE="group_stats.json"; HISTORY_FILE="chat_history.json"; SUMMARY_FILE="chat_summary.json"
 def load_users():
     try:

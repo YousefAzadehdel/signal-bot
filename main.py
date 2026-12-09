@@ -57,35 +57,7 @@ def get_time_in_tz(tz):
         return now.strftime("%H:%M"), now.strftime("%Y-%m-%d")
     except:
         return "?", "?"
-        COUNTRY_TZ = {
-    "آلمان": "Europe/Berlin", "المان": "Europe/Berlin",
-    "ایران": "Asia/Tehran",
-    "قزاقستان": "Asia/Almaty", "قزاق": "Asia/Almaty",
-    "دبی": "Asia/Dubai", "امارات": "Asia/Dubai",
-    "ترکیه": "Europe/Istanbul", "استانبول": "Europe/Istanbul",
-    "انگلیس": "Europe/London", "لندن": "Europe/London",
-    "فرانسه": "Europe/Paris", "پاریس": "Europe/Paris",
-    "آمریکا": "America/New_York", "نیویورک": "America/New_York",
-    "روسیه": "Europe/Moscow", "مسکو": "Europe/Moscow",
-    "چین": "Asia/Shanghai", "هند": "Asia/Kolkata",
-    "ژاپن": "Asia/Tokyo", "کره": "Asia/Seoul",
-    "عربستان": "Asia/Riyadh", "قطر": "Asia/Qatar",
-    "عراق": "Asia/Baghdad", "افغانستان": "Asia/Kabul",
-}
-
-FA_MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"]
-HIJRI_MONTHS = ["محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاولی","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذی‌القعده","ذی‌الحجه"]
-
-PERSIAN_EVENTS = {
-    (7, 20): "روز بزرگداشت حافظ",
-    (1, 1): "نوروز",
-    (1, 12): "روز جمهوری اسلامی",
-    (7, 13): "روز بزرگداشت مولوی",
-    (12, 29): "روز ملی شدن صنعت نفت",
-}
-
-def get_all_dates(tz_name):
-    from zoneinfo import ZoneInfo
+     from zoneinfo import ZoneInfo
     from datetime import datetime
     import jdatetime
     from hijri_converter import convert

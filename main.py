@@ -27,24 +27,24 @@ GROUP_ID=-1005779452016
 ADMIN_IDS=[5386696088]
 REFERRAL_LINK="https://www.thetruetrade.io/r/37681671"
 WEBAPP_URL="https://yousefazadehdel.github.io/signal-bot/time.html"
-TIME_WORDS=["ساعت", "تاریخ", "time", "date", "сағат", "время", "час", "саат"]
-def get_user_timezone(uid):
-    return users_db.get(str(uid), {}).get("timezone")
-
-def save_user_timezone(uid, tz):
-    users_db.setdefault(str(uid), {})["timezone"] = tz
-    save_users(users_db)
-
-def get_time_in_tz(tz):
-    try:
-        r = requests.get(f"https://worldtimeapi.org/api/timezone/{tz}", timeout=5).json()
-        dt = datetime.datetime.fromisoformat(r["datetime"])
-        return dt.strftime("%H:%M:%S"), dt.strftime("%Y-%m-%d")
-    except:
-        from zoneinfo import ZoneInfo
-        now = datetime.datetime.now(ZoneInfo(tz))
-        return now.strftime("%H:%M:%S"), now.strftime("%Y-%m-%d")
-GROUP_LINK="https://t.me/+oUUtnySqTnY1M2M6"
+    low_msg = msg.lower()
+    if any(w in low_msg for w in TIME_WORDS):
+        tz = get_user_timezone(user.id)
+        if not tz:
+            kb = InlineKeyboardMarkup([
+                [InlineKeyboardButton(text="✅ تایید - قزاقستان (UTC+5)", callback_data="tz_Asia/Almaty")],
+                [InlineKeyboardButton(text="🇮🇷 ایران", callback_data="tz_Asia/Tehran")],
+                [InlineKeyboardButton(text="🇦🇪 دبی", callback_data="tz_Asia/Dubai")],
+            ])
+            lang = get_lang(user.id)
+            txt = "کدوم منطقه زمانی هستی؟ 👇" if lang == "fa" else "Which timezone are you in? 👇"
+            await update.message.reply_text(txt, reply_markup=kb)
+            return
+        h, d = get_time_in_tz(tz)
+        lang = get_lang(user.id)
+        txt = f"🕐 ساعت الان به وقت تو: {h}\n📅 تاریخ: {d}" if lang == "fa" else f"🕐 Time: {h}\n📅 Date: {d}"
+        await update.message.reply_text(txt)
+        returnGROUP_LINK="https://t.me/+oUUtnySqTnY1M2M6"
 DATA_FILE="users.json"; BANNED_FILE="banned.json"; STATS_FILE="group_stats.json"; HISTORY_FILE="chat_history.json"; SUMMARY_FILE="chat_summary.json"
 def load_users():
     try:
@@ -1063,6 +1063,11 @@ async def handle_callback(update:Update,context:ContextTypes.DEFAULT_TYPE):
     async def safe_edit(text, reply_markup=None):
         try: await query.edit_message_text(text, reply_markup=reply_markup)
         except: pass
+                if data.startswith("tz_"):
+        tz = data.replace("tz_", "")
+        save_user_timezone(user.id, tz)
+        await safe_edit(f"ذخیره شد ✅\nاز این به بعد ساعت رو به وقت {tz} بهت میگم.")
+        return
     if data.startswith("lang_"):
         lang=data.split("_")[1]; set_lang(user.id,lang)
         users_db.setdefault(str(user.id),{})["first_name"]=user.first_name

@@ -23,28 +23,11 @@ def run_flask():
     flask_app.run(host='0.0.0.0', port=int(os.environ.get("PORT",10000)))
 BOT_TOKEN=os.environ.get("BOT_TOKEN","")
 GEMINI_KEY=os.environ.get("GEMINI_KEY","")
-GROUP_ID=-1005779452016
+GRُOUP_ID=-1005779452016
 ADMIN_IDS=[5386696088]
 REFERRAL_LINK="https://www.thetruetrade.io/r/37681671"
 WEBAPP_URL="https://yousefazadehdel.github.io/signal-bot/time.html"
-    low_msg = msg.lower()
-    if any(w in low_msg for w in TIME_WORDS):
-        tz = get_user_timezone(user.id)
-        if not tz:
-            kb = InlineKeyboardMarkup([
-                [InlineKeyboardButton(text="✅ تایید - قزاقستان (UTC+5)", callback_data="tz_Asia/Almaty")],
-                [InlineKeyboardButton(text="🇮🇷 ایران", callback_data="tz_Asia/Tehran")],
-                [InlineKeyboardButton(text="🇦🇪 دبی", callback_data="tz_Asia/Dubai")],
-            ])
-            lang = get_lang(user.id)
-            txt = "کدوم منطقه زمانی هستی؟ 👇" if lang == "fa" else "Which timezone are you in? 👇"
-            await update.message.reply_text(txt, reply_markup=kb)
-            return
-        h, d = get_time_in_tz(tz)
-        lang = get_lang(user.id)
-        txt = f"🕐 ساعت الان به وقت تو: {h}\n📅 تاریخ: {d}" if lang == "fa" else f"🕐 Time: {h}\n📅 Date: {d}"
-        await update.message.reply_text(txt)
-        returnGROUP_LINK="https://t.me/+oUUtnySqTnY1M2M6"
+           GROUP_LINK="https://t.me/+oUUtnySqTnY1M2M6"
 DATA_FILE="users.json"; BANNED_FILE="banned.json"; STATS_FILE="group_stats.json"; HISTORY_FILE="chat_history.json"; SUMMARY_FILE="chat_summary.json"
 def load_users():
     try:
@@ -805,9 +788,11 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
         if "در " not in msg and "в " not in low_msg and "in " not in low_msg:
             tz = get_user_timezone(user.id)
             if not tz:
-                kb = InlineKeyboardMarkup([[
-                    InlineKeyboardButton(text="⏰ تشخیص خودکار ساعت من", web_app=WebAppInfo(url=WEBAPP_URL))
-                ]])
+                kb = InlineKeyboardMarkup([
+                    [InlineKeyboardButton(text="✅ تایید - قزاقستان (UTC+5)", callback_data="tz_Asia/Almaty")],
+                    [InlineKeyboardButton(text="🇮🇷 ایران", callback_data="tz_Asia/Tehran")],
+                    [InlineKeyboardButton(text="🇦🇪 دبی", callback_data="tz_Asia/Dubai")],
+                ])
                 lang = get_lang(user.id)
                 txt = "برای اینکه ساعت و تاریخ رو به وقت خودت بگم، یه بار اینو بزن 👇\nفقط منطقه زمانی گوشیت رو می‌خونم، نه لوکیشنت رو." if lang == "fa" else "Tap once so I can tell time in your timezone 👇"
                 await update.message.reply_text(txt, reply_markup=kb)
@@ -822,7 +807,7 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
                 txt = f"🕐 ساعت تو ({tz}): {h}\n📅 تاریخ: {d}"
             await update.message.reply_text(txt)
             return
-        pending_items[user.id]={"type":"text","text":msg}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
+            pending_items[user.id]={"type":"text","text":msg}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
     if msg.startswith("/"): return
     if get_topic(user.id)=="translator" or is_translation_request(msg):
         if get_topic(user.id)=="translator" and not msg.startswith("/"):

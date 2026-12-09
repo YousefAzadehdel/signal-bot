@@ -852,6 +852,14 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
         return    
                 # --- ساعت و تاریخ: هر وقت اسمش اومد ---
     low_msg = msg.lower()
+    for country, tz2 in COUNTRY_TZ.items():
+        if country in msg and any(w in low_msg for w in TIME_WORDS):
+            h2, greg2, shamsi2, hijri2, ev2 = get_all_dates(tz2)
+            txt = f"🕐 ساعت {country}: {h2}\n📅 میلادی: {greg2}\n📅 شمسی: {shamsi2}\n📅 قمری: {hijri2}"
+            if ev2:
+                txt += f"\n🎉 امروز: {ev2}"
+            await update.message.reply_text(txt)
+            return
     if any(w in low_msg for w in TIME_WORDS):
         if "در " not in msg and "в " not in low_msg and "in " not in low_msg:
             tz = get_user_timezone(user.id)

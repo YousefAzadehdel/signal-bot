@@ -796,6 +796,9 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
     if is_admin(update):        
         if msg.startswith("/"): return
+        pending_items[user.id] = {"type": "text", "text": msg}
+        await update.message.reply_text("این چیه؟ 👇", reply_markup=get_choice_keyboard())
+        return    
                 # --- ساعت و تاریخ: هر وقت اسمش اومد ---
     low_msg = msg.lower()
     if any(w in low_msg for w in TIME_WORDS):

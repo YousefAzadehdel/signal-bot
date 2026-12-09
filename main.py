@@ -57,7 +57,7 @@ def get_time_in_tz(tz):
         return now.strftime("%H:%M"), now.strftime("%Y-%m-%d")
     except:
         return "?", "?"
-        COUNTRY_TZ = {
+COUNTRY_TZ = {
     "آلمان": "Europe/Berlin", "المان": "Europe/Berlin",
     "ایران": "Asia/Tehran",
     "قزاقستان": "Asia/Almaty", "قزاق": "Asia/Almaty",

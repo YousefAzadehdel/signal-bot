@@ -29,6 +29,34 @@ REFERRAL_LINK="https://www.thetruetrade.io/r/37681671"
 WEBAPP_URL="https://yousefazadehdel.github.io/signal-bot/time.html"
 GROUP_LINK="https://t.me/+oUUtnySqTnY1M2M6"
 DATA_FILE="users.json"; BANNED_FILE="banned.json"; STATS_FILE="group_stats.json"; HISTORY_FILE="chat_history.json"; SUMMARY_FILE="chat_summary.json"
+TIME_WORDS = ["ساعت", "تاریخ", "time", "date", "время", "дата", "час", "саат"]
+
+def get_user_timezone(user_id):
+    try:
+        users = load_users()
+        return users.get(str(user_id), {}).get("tz")
+    except:
+        return None
+
+def save_user_timezone(user_id, tz):
+    try:
+        users = load_users()
+        uid = str(user_id)
+        if uid not in users or not isinstance(users[uid], dict):
+            users[uid] = {}
+        users[uid]["tz"] = tz
+        save_users(users)
+    except:
+        pass
+
+def get_time_in_tz(tz):
+    try:
+        from zoneinfo import ZoneInfo
+        from datetime import datetime
+        now = datetime.now(ZoneInfo(tz))
+        return now.strftime("%H:%M"), now.strftime("%Y-%m-%d")
+    except:
+        return "?", "?"
 def load_users():
     try:
         if os.path.exists(DATA_FILE):

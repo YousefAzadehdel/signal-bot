@@ -1048,7 +1048,7 @@ async def handle_callback(update:Update,context:ContextTypes.DEFAULT_TYPE):
     async def safe_edit(text, reply_markup=None):
         try: await query.edit_message_text(text, reply_markup=reply_markup)
         except: pass
-                if data.startswith("tz_"):
+    if data.startswith("tz_"):
         tz = data.replace("tz_", "")
         save_user_timezone(user.id, tz)
         await safe_edit(f"ذخیره شد ✅\nاز این به بعد ساعت رو به وقت {tz} بهت میگم.")

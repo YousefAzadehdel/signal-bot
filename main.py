@@ -1043,7 +1043,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(t(user.id,"analyzing"))
     try:
         file=await context.bot.get_file(photo.file_id); photo_bytes=await file.download_as_bytearray(); img_part=genai.types.Part.from_bytes(data=bytes(photo_bytes),mime_type="image/jpeg"); history_text=get_history_text(user.id,limit=12); lang=get_lang(user.id); lang_name={"fa":"Persian","en":"English","ru":"Russian","tr":"Turkish"}.get(lang,"Persian"); user_q=caption if caption else "این عکس چیه؟ نظرت چیه?"
-prompt=f"""You are Rahavard, a professional crypto trader and Telegram assistant. Look at photo CAREFULLY. Reply ONLY in {lang_name}. NEVER greet again.
+        prompt=f"""You are Rahavard, a professional crypto trader and Telegram assistant. Look at photo CAREFULLY. Reply ONLY in {lang_name}. NEVER greet again.
 
 If the photo is NOT a trading chart: just describe what you see and answer the caption question normally.
 

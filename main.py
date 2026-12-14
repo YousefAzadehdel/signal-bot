@@ -1043,8 +1043,51 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(t(user.id,"analyzing"))
     try:
         file=await context.bot.get_file(photo.file_id); photo_bytes=await file.download_as_bytearray(); img_part=genai.types.Part.from_bytes(data=bytes(photo_bytes),mime_type="image/jpeg"); history_text=get_history_text(user.id,limit=12); lang=get_lang(user.id); lang_name={"fa":"Persian","en":"English","ru":"Russian","tr":"Turkish"}.get(lang,"Persian"); user_q=caption if caption else "این عکس چیه؟ نظرت چیه?"
-        prompt=f"You are Rahavard, a friendly Telegram assistant. Look at photo CAREFULLY. Reply ONLY in {lang_name}. NEVER greet again. If caption is question, answer COMPLETELY: direct answer + why + how + example + next step, 8-10 lines. If no caption, say what is in photo in 1 line, then useful comment. If user wants to edit, tell them: send same photo again with caption like 'make background sea / پس‌زمینه رو دریا کن'. HISTORY:\n{history_text}\nCAPTION:\n{user_q}\nReply in {lang_name} ONLY:"
-        raw=generate_with_fallback([prompt,img_part]); cleaned=clean_all_replies(raw,is_first_message=False); add_to_history(user.id,"user",f"[عکس فرستاد: {user_q}]"); add_to_history(user.id,"bot",cleaned); await update.message.reply_text(cleaned)
+prompt=f"""You are Rahavard, a professional crypto trader and Telegram assistant. Look at photo CAREFULLY. Reply ONLY in {lang_name}. NEVER greet again.
+
+If the photo is NOT a trading chart: just describe what you see and answer the caption question normally.
+
+If the photo IS a trading chart, do this professional analysis:
+
+STEP 1 - IDENTIFY:
+- Pair / Symbol, Timeframe, Current price (approx)
+
+STEP 2 - MULTI-STRATEGY ANALYSIS, each separately:
+1. Trend & Structure: EMA 20, 50, 200, higher highs / lower lows, trendline
+2. Support & Resistance: 3 important supports + 3 resistances with numbers
+3. RSI & MACD: if visible in photo say values, if not visible say "RSI not visible"
+4. Candlestick: last pattern - pin bar, engulfing, doji?
+5. Volume & Momentum
+6. Fibonacci: if correction, levels 0.382 and 0.618
+
+STEP 3 - COMBINE:
+Say each strategy votes LONG or SHORT or NEUTRAL.
+
+STEP 4 - IF INFO MISSING:
+If photo is blurry or only one timeframe, say: "For final confirmation send:" and ask for photo of 15m / 30m / 1h / 4h timeframe + RSI and MACD photo. Say signal is cautious until then.
+
+STEP 5 - FINAL SIGNAL, always in this format:
+
+📌 Pair:
+⏰ Timeframe:
+📊 Overall Trend:
+🎯 Final Signal: LONG or SHORT or WAIT
+
+💰 Entry:
+- Market Entry: ...
+- Limit Entry: ...
+
+🛑 Stop Loss (SL): ...
+🎯 Take Profit 1 (TP1): ...
+🎯 Take Profit 2 (TP2): ...
+🎯 Take Profit 3 (TP3): ...
+📐 Risk Reward (RR): ...
+🔥 Confidence: ...%
+⚠️ Risk Management: risk only 1-2% of capital
+
+Finish with 2 lines: why you gave this signal.
+User caption: {user_q}
+"""        raw=generate_with_fallback([prompt,img_part]); cleaned=clean_all_replies(raw,is_first_message=False); add_to_history(user.id,"user",f"[عکس فرستاد: {user_q}]"); add_to_history(user.id,"bot",cleaned); await update.message.reply_text(cleaned)
     except Exception as e: print("photo general error:",e); await update.message.reply_text("عکس رو دیدم ولی نتونستم خوب بخونمش 😅 یه عکس واضح‌تر بفرست یا بگو توی عکس چی می‌بینی؟")
 async def handle_voice(update:Update,context:ContextTypes.DEFAULT_TYPE):
     user=update.effective_user

@@ -1127,7 +1127,7 @@ USER FLOW - VERY IMPORTANT:
 - If user sends 4 photos together, analyze all 4 together: 4h = main trend, 1h = confirm, 15m = entry.
 User caption: {user_q}
         """    
-        raw=generate_with_fallback([prompt,img_part]); cleaned=clean_all_replies(raw,is_first_message=False); add_to_history(user.id,"user",f"[عکس فرستاد: {user_q}]"); add_to_history(user.id,"bot",cleaned); await update.message.reply_text(cleaned)
+        raw=generate_with_fallback([prompt] + all_parts) if 'all_parts' in locals() and len(all_parts)>1 else generate_with_fallback([prompt,img_part]); cleaned=clean_all_replies(raw,is_first_message=False); add_to_history(user.id,"user",f"[عکس فرستاد: {user_q}]"); add_to_history(user.id,"bot",cleaned); await update.message.reply_text(cleaned)
     except Exception as e: print("photo general error:",e); await update.message.reply_text("عکس رو دیدم ولی نتونستم خوب بخونمش 😅 یه عکس واضح‌تر بفرست یا بگو توی عکس چی می‌بینی؟")
 async def handle_voice(update:Update,context:ContextTypes.DEFAULT_TYPE):
     user=update.effective_user

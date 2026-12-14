@@ -1034,7 +1034,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await update.message.reply_text(f"خطا در ادیت: {e}")
             return            
                
-        pending_items[user.id]={"type":"photo","photo_id":photo.file_id,"caption":caption}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
+    ending_items[user.id]={"type":"photo","photo_id":photo.file_id,"caption":caption}; await update.message.reply_text("این چیه؟ 👇",reply_markup=get_choice_keyboard()); return
         topic=get_topic(user.id)
     if topic=="register" or is_register_help_request(caption) or any(k in caption for k in ["ثبت نام","گیر کردم","راهنماییم"]):
         await update.message.reply_text(t(user.id,"analyzing"))

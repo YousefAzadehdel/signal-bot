@@ -1091,6 +1091,7 @@ RR RULES - VERY IMPORTANT, MUST FOLLOW:
 - Calculate RR = Reward / Risk for EACH TP, show math.
 - NEVER give TP1 with RR less than 1.5.
 - TP1 at least 1.5R, TP2 at least 2.5R, TP3 at least 4R.
+- Calculate RR based on Limit Entry if you give one, not Market Entry, because Limit Entry has smaller Risk.
 - If you cannot make RR >= 1.5, give WAIT.
 User caption: {user_q}
         """    

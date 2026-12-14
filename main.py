@@ -1086,6 +1086,12 @@ STEP 5 - FINAL SIGNAL, always in this format:
 ⚠️ Risk Management: risk only 1-2% of capital
 
 Finish with 2 lines: why you gave this signal.
+RR RULES - VERY IMPORTANT, MUST FOLLOW:
+- Risk = |Entry - SL|. Reward = |TP - Entry|.
+- Calculate RR = Reward / Risk for EACH TP, show math.
+- NEVER give TP1 with RR less than 1.5.
+- TP1 at least 1.5R, TP2 at least 2.5R, TP3 at least 4R.
+- If you cannot make RR >= 1.5, give WAIT.
 User caption: {user_q}
         """    
         raw=generate_with_fallback([prompt,img_part]); cleaned=clean_all_replies(raw,is_first_message=False); add_to_history(user.id,"user",f"[عکس فرستاد: {user_q}]"); add_to_history(user.id,"bot",cleaned); await update.message.reply_text(cleaned)

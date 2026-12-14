@@ -148,7 +148,7 @@ def save_summaries():
     try:
         with open(SUMMARY_FILE,"w",encoding="utf-8") as f: json.dump(chat_summaries,f,ensure_ascii=False)
     except: pass
-users_db=load_users(); banned_users=load_banned(); group_stats=load_group_stats(); pending_items={}; SIGNAL_STORE={}; chat_history=load_history(); chat_summaries=load_summaries(); last_signal_pair={"pair":"?","direction":""}
+users_db=load_users(); banned_users=load_banned(); group_stats=load_group_stats(); pending_items={}; pending_photos={}; SIGNAL_STORE={}; chat_history=load_history(); chat_summaries=load_summaries(); last_signal_pair={"pair":"?","direction":""}
 def add_to_history(user_id,role,text):
     chat_history.setdefault(int(user_id),[]).append({"role":role,"text":text})
     if len(chat_history[int(user_id)])>100:
@@ -1043,6 +1043,33 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(t(user.id,"analyzing"))
     try:
         file=await context.bot.get_file(photo.file_id); photo_bytes=await file.download_as_bytearray(); img_part=genai.types.Part.from_bytes(data=bytes(photo_bytes),mime_type="image/jpeg"); history_text=get_history_text(user.id,limit=12); lang=get_lang(user.id); lang_name={"fa":"Persian","en":"English","ru":"Russian","tr":"Turkish"}.get(lang,"Persian"); user_q=caption if caption else "این عکس چیه؟ نظرت چیه?"
+                # --- 4 PHOTO LOGIC - START ---
+        caption_low = user_q.lower()
+        if "فقط" not in caption_low and "only" not in caption_low and "همینو" not in caption_low:
+            if user.id not in pending_photos:
+                pending_photos[user.id] = []
+            pending_photos[user.id].append(img_part)
+            count = len(pending_photos[user.id])
+            if count == 1:
+                await update.message.reply_text("عکس 1 رو گرفتم ✅ حالا عکس 2 رو بفرست (اگه فقط همینو می‌خوای، بنویس «فقط همینو تحلیل کن»)")
+                return
+            elif count == 2:
+                await update.message.reply_text("عکس 2 رو گرفتم ✅ حالا عکس 3 رو بفرست")
+                return
+            elif count == 3:
+                await update.message.reply_text("عکس 3 رو گرفتم ✅ حالا عکس 4 رو بفرست، یا بنویس «تحلیل کن» تا با همین 3 تا تحلیل کنم")
+                return
+            elif count >= 4:
+                all_parts = pending_photos[user.id]
+                pending_photos[user.id] = []
+                # برای 4 تا عکس، بعدا باید prompt رو با all_parts بفرستیم
+                # فعلا img_part رو نگه میداریم، پایین تر درستش میکنیم
+                img_part = all_parts[0]  # موقت، قدم بعدی درست میشه
+                # برای اینکه 4 تا عکس با هم برن، باید خط generate رو هم عوض کنیم
+                pass
+        else:
+            pending_photos[user.id] = []
+        # --- 4 PHOTO LOGIC - END ---
         prompt=f"""You are Rahavard, a professional crypto trader and Telegram assistant. Look at photo CAREFULLY. Reply ONLY in {lang_name}. NEVER greet again.
 
 If the photo is NOT a trading chart: just describe what you see and answer the caption question normally.
@@ -1093,6 +1120,11 @@ RR RULES - VERY IMPORTANT, MUST FOLLOW:
 - TP1 at least 1.5R, TP2 at least 2.5R, TP3 at least 4R.
 - Calculate RR based on Limit Entry if you give one, not Market Entry, because Limit Entry has smaller Risk.
 - If you cannot make RR >= 1.5, give WAIT.
+USER FLOW - VERY IMPORTANT:
+- If user sends 1 photo and says "only analyze this" / "فقط همینو تحلیل کن" / "only 15m", then analyze ONLY that timeframe. Do NOT ask for more photos again.
+- BUT before giving signal, add 1 line in user's language: "اگه می‌خوای دقیق‌تر باشه، عکس 1h و 4h رو هم بفرست، اگه نه، با همین تحلیل می‌کنم."
+- If user says "no" / "نه" / "همینو تحلیل کن", then immediately analyze that 1 photo and give signal. Do NOT ask again.
+- If user sends 4 photos together, analyze all 4 together: 4h = main trend, 1h = confirm, 15m = entry.
 User caption: {user_q}
         """    
         raw=generate_with_fallback([prompt,img_part]); cleaned=clean_all_replies(raw,is_first_message=False); add_to_history(user.id,"user",f"[عکس فرستاد: {user_q}]"); add_to_history(user.id,"bot",cleaned); await update.message.reply_text(cleaned)

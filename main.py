@@ -167,24 +167,43 @@ def get_history_text(user_id,limit=50):
 MODELS=["gemini-3.5-flash-lite","gemini-3.5-flash"]
 client=genai.Client(api_key=GEMINI_KEY)
 OPENROUTER_KEY=os.environ.get("OPENROUTER_API_KEY","")
+HIGH_QUALITY_PROMPT = """
+تو یک تحلیل‌گر حرفه‌ای بازار مالی هستی.
+قوانین بالاترین کیفیت:
+1. اول تشخیص بده عکس چارت است یا نه. اگر چارت نیست (منظره، لپ‌تاپ، گوشی...)، فقط در مورد همان عکس نظر بده و در مورد ترید حرف نزن.
+2. اگر چارت است و کاربر حالت بالاترین کیفیت را خواست:
+- حتما 4 تایم 15m - 30m - 1h - 4h را بررسی کن
+- قیمت را نسبت به EMA 9 - 21 - 50 با عدد دقیق بگو
+- MACD (12-26-9) بالای صفر است یا زیر صفر؟ Volume را چک کن
+- RR را فقط یک بار حساب کن: (ورود - حد سود) / (حد ضرر - ورود). اگر TP1 کمتر از 1.5R بود سیگنال نده
+- اگر 4 تایم هم‌نظر نبودند بگو: سیگنال ضعیف، وارد نشو
+- اگر تایم 15m خنثی بود Confidence را بالای 60% نده
+"""
 
 # --- Smart Router: انتخاب هوشمند بهترین AI ---
-def _call_openrouter_smart(prompt_text):
-    # تشخیص نوع کار
+def _call_openrouter_smart(prompt_text, is_chart_image=False, quality_mode=None):
     t = prompt_text.lower()
-    if any(w in t for w in ["کد","code","python","پایتون","ارور","error","bug","باگ","function","html","javascript"]):
-        models = ["deepseek/deepseek-chat-v3-0324:free", "qwen/qwen-2.5-coder-32b-instruct:free"]
-        intent = "coding"
-    elif any(w in t for w in ["بیت","btc","bitcoin","اتریوم","ترید","trade","چارت","سیگنال","بازار","کریپتو","فارکس","تحلیل"]):
+
+    # 1. اگه عکس چارت مالیه -> برو به ترید
+    if is_chart_image or any(w in t for w in ["بیت","btc","bitcoin","اتریوم","ترید","trade","چارت","سیگنال","بازار","کریپتو","فارکس","تحلیل"]):
         models = ["openai/gpt-4o-mini", "google/gemini-2.0-flash-001"]
         intent = "trading"
+        
+        if quality_mode == "high":
+            prompt_text = HIGH_QUALITY_PROMPT + "\n\n" + prompt_text
+        elif quality_mode is None:
+            return "ASK_QUALITY_MODE"
+
+    elif any(w in t for w in ["کد","code","python","پایتون","ارور","error","bug","باگ","function","html","javascript"]):
+        models = ["deepseek/deepseek-chat-v3-0324:free", "qwen/qwen-2.5-coder-32b-instruct:free"]
+        intent = "coding"
     else:
         models = ["meta-llama/llama-3.3-70b-instruct:free", "google/gemini-2.0-flash-001", "openai/gpt-4o-mini"]
         intent = "chat"
-    print(f"[ROUTER] Intent: {intent}")
+
+    print(f"[ROUTER] Intent: {intent} | Quality: {quality_mode}")
     if not OPENROUTER_KEY:
-        return None
-    for m in models:
+        return None    for m in models:
         try:
             r = requests.post("https://openrouter.ai/api/v1/chat/completions",
                 headers={"Authorization": f"Bearer {OPENROUTER_KEY}", "Content-Type": "application/json", "HTTP-Referer": "https://rahavard-bot.onrender.com", "X-Title": "RAHAVARD"},
@@ -1009,6 +1028,21 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     photo = update.message.photo[-1]
     caption = (update.message.caption or "").strip()
+        # --- تشخیص چارت برای بالاترین کیفیت ---
+    chart_words = ["ترید","trade","چارت","سیگنال","بازار","کریپتو","فارکس","تحلیل","btc","bitcoin","بیت","اتریوم"]
+    is_maybe_chart = any(w in caption.lower() for w in chart_words)
+
+    # اگه کپشن در مورد تریده، اول از کاربر بپرس کیفیت بالا می‌خواد یا آزاد
+    if is_maybe_chart and "quality_mode" not in context.user_data:
+        context.user_data["pending_chart_photo"] = photo.file_id
+        context.user_data["pending_chart_caption"] = caption
+        await update.message.reply_text(
+            "این چارت رو دیدم 📊\n\nمی‌خوای با بالاترین کیفیت تحلیلش کنم؟\n\n"
+            "1️⃣ بالاترین کیفیت: 4 تا عکس بفرست (15m - 30m - 1h - 4h) با 3 تا EMA (9-21-50) + MACD + Volume\n"
+            "2️⃣ آزاد: همین عکسی که فرستادی رو تحلیل می‌کنم\n\n"
+            "1 یا 2 رو بفرست"
+        )
+        return
 
     # 1. اگه تو بودی -> 10 تا دکمه
     if is_admin(update):

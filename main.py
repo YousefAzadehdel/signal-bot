@@ -1108,7 +1108,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 pending_photos[user.id] = []
             pending_photos[user.id].append(img_part)
             count = len(pending_photos[user.id])
-            if count == 1:
+            if count == 999:
                 await update.message.reply_text("عکس 1 رو گرفتم ✅ حالا عکس 2 رو بفرست (اگه فقط همینو می‌خوای، بنویس «فقط همینو تحلیل کن»)")
                 return
             elif count == 2:
@@ -1117,7 +1117,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
             elif count == 3:
                 await update.message.reply_text("عکس 3 رو گرفتم ✅ حالا عکس 4 رو بفرست، یا بنویس «تحلیل کن» تا با همین 3 تا تحلیل کنم")
                 return
-            elif count >= 4:
+            elif count >= 1:
                 all_parts = pending_photos[user.id]
                 pending_photos[user.id] = []
                 # برای 4 تا عکس، بعدا باید prompt رو با all_parts بفرستیم

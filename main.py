@@ -222,11 +222,11 @@ def _call_openrouter_smart(prompt_text, is_chart_image=False, quality_mode=None)
             continue
     return None 
     def generate_with_fallback(contents):
-    # contents میتونه لیست باشه، تبدیلش میکنیم به متن
-    if isinstance(contents, list):
-        prompt_text = "\n".join([str(c) for c in contents])
-    else:
-        prompt_text = str(contents)
+        # contents میتونه لیست باشه، تبدیلش میکنیم به متن
+        if isinstance(contents, list):
+            prompt_text = "\n".join([str(c) for c in contents])
+        else:
+            prompt_text = str(contents)
 
     # قدم ۱: اول سعی کن با بهترین AI هوشمند جواب بده (OpenRouter)
     # برای عکس و کارهای خاص، اینو رد میکنیم چون prompt_text طولانیه

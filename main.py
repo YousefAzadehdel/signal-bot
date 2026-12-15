@@ -203,7 +203,8 @@ def _call_openrouter_smart(prompt_text, is_chart_image=False, quality_mode=None)
 
     print(f"[ROUTER] Intent: {intent} | Quality: {quality_mode}")
     if not OPENROUTER_KEY:
-        return None    for m in models:
+        return None   
+        for m in models:
         try:
             r = requests.post("https://openrouter.ai/api/v1/chat/completions",
                 headers={"Authorization": f"Bearer {OPENROUTER_KEY}", "Content-Type": "application/json", "HTTP-Referer": "https://rahavard-bot.onrender.com", "X-Title": "RAHAVARD"},

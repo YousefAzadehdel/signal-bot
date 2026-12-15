@@ -17,6 +17,28 @@ try:
 except:
     gTTS=None; HAS_TTS=False
 flask_app=Flask(__name__)
+
+def generate_with_fallback(contents):
+    if isinstance(contents, list):
+        prompt_text = "\n".join([str(c) for c in contents])
+    else:
+        prompt_text = str(contents)
+    try:
+        smart = _call_openrouter_smart(prompt_text)
+        if smart:
+            return smart
+    except Exception as e:
+        print("OpenRouter top fallback failed:", e)
+    last = None
+    for model in MODELS:
+        try:
+            resp = client.models.generate_content(model=model, contents=contents)
+            if resp.text:
+                return resp.text
+        except Exception as e:
+            last = e
+            continue
+    raise last if last else Exception("All models failed")
 @flask_app.route('/')
 def home(): return "Bot is alive!"
 def run_flask():

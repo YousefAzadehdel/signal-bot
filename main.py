@@ -213,8 +213,8 @@ def _call_openrouter_smart(prompt_text, is_chart_image=False, quality_mode=None)
         
         if quality_mode == "high":
             prompt_text = HIGH_QUALITY_PROMPT + "\n\n" + prompt_text
-elif quality_mode is None:
-    quality_mode = "normal"
+        if quality_mode is None:
+            quality_mode = "normal"
     elif any(w in t for w in ["کد","code","python","پایتون","ارور","error","bug","باگ","function","html","javascript"]):
         models = ["deepseek/deepseek-chat-v3-0324:free", "qwen/qwen-2.5-coder-32b-instruct:free"]
         intent = "coding"

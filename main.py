@@ -892,7 +892,15 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
         if msg.startswith("/"): return
         pending_items[user.id] = {"type": "text", "text": msg}
         await update.message.reply_text("این چیه؟ 👇", reply_markup=get_choice_keyboard())
-        return    
+        return
+            # --- فقط همینو ---
+    if msg.strip() in ["فقط همینو", "فقط همین", "همینو تحلیل کن"]:
+        photos = pending_photos.get(user.id, [])
+        if not photos:
+            await update.message.reply_text("هنوز عکسی نفرستادی، اول 4 تا عکس 4h و 1h و 30m و 15m رو بفرست.")       
+            return
+        await update.message.reply_text("باشه، دارم با ساختارشناسی هر 4 تا تایم رو با هم تحلیل می‌کنم و سیگنال نهایی رو با 15m میدم...")   
+        return
                 # --- ساعت و تاریخ: هر وقت اسمش اومد ---
     low_msg = msg.lower()
     for country, tz2 in COUNTRY_TZ.items():
@@ -1108,7 +1116,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 pending_photos[user.id] = []
             pending_photos[user.id].append(img_part)
             count = len(pending_photos[user.id])
-            if count == 999:
+            if count == 1:
                 await update.message.reply_text("عکس 1 رو گرفتم ✅ حالا عکس 2 رو بفرست (اگه فقط همینو می‌خوای، بنویس «فقط همینو تحلیل کن»)")
                 return
             elif count == 2:
@@ -1117,7 +1125,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
             elif count == 3:
                 await update.message.reply_text("عکس 3 رو گرفتم ✅ حالا عکس 4 رو بفرست، یا بنویس «تحلیل کن» تا با همین 3 تا تحلیل کنم")
                 return
-            elif count >= 1:
+            elif count >= 4:
                 all_parts = pending_photos[user.id]
                 pending_photos[user.id] = []
                 # برای 4 تا عکس، بعدا باید prompt رو با all_parts بفرستیم
@@ -1138,19 +1146,15 @@ STEP 1 - IDENTIFY:
 - Pair / Symbol, Timeframe, Current price (approx)
 
 STEP 2 - MULTI-STRATEGY ANALYSIS, each separately:
-1. Trend & Structure: EMA 20, 50, 200, higher highs / lower lows, trendline
-2. Support & Resistance: 3 important supports + 3 resistances with numbers
-3. RSI & MACD: if visible in photo say values, if not visible say "RSI not visible"
-4. Candlestick: last pattern - pin bar, engulfing, doji?
+1. Trend & Structure (MAIN): Find Swing Highs/Lows YOURSELF from photo. BOS or CHOCH? Higher Highs/Lows = Uptrend, Lower Highs/Lows = Downtrend. Find Liquidity above highs / below lows.2. Support & Resistance: 3 important supports + 3 resistances with numbers
+3. RSI & MACD (ONLY for confirmation): if visible say values, if NOT visible say "RSI not visible" - NEVER invent numbers.4. Candlestick: last pattern - pin bar, engulfing, doji?
 5. Volume & Momentum
-6. Fibonacci: if correction, levels 0.382 and 0.618
-
+6. Fibonacci (ONLY for 15m entry): if visible, levels 0.382 and 0.618 for pullback entry. If NOT visible, do NOT invent.
 STEP 3 - COMBINE:
 Say each strategy votes LONG or SHORT or NEUTRAL.
 
 STEP 4 - IF INFO MISSING:
-If photo is blurry or only one timeframe, say: "For final confirmation send:" and ask for photo of 15m / 30m / 1h / 4h timeframe + RSI and MACD photo. Say signal is cautious until then.
-
+If only one timeframe sent, ask for 15m / 30m / 1h / 4h photos. If user wants comprehensive analysis, ask for RSI / MACD / Fibonacci photos. If user says "فقط همینو", analyze ONLY with these photos, do NOT invent indicators. If photo is NOT a chart (landscape, laptop, etc), just describe it and answer normally, NO trading signal.
 STEP 5 - FINAL SIGNAL, always in this format:
 
 📌 Pair:

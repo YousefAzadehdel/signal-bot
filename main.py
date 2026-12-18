@@ -1207,9 +1207,8 @@ RR RULES - VERY IMPORTANT, MUST FOLLOW:
 - If price is on support 417.61, NEVER give Market Entry on support. Only Limit Entry on pullback.
 - NEVER give TP below lowest visible low in 4h. If lowest low is 405.30, do NOT give 395.00.
 - Max Confidence is 70%. Never give 82% or 90%.USER FLOW - VERY IMPORTANT:
-- If TP1 RR < 1.0R, MUST add warning: "توجه: TP1 کمتر از 1R است؛ برای سود منطقی، بخش عمده پوزیشن را تا TP2 نگه دارید."
-- Try to set SL so TP1 RR >= 1.0R if possible, e.g. SL 429.50 instead of 431.00
-- RR MUST be calculated ONLY from Limit Entry price, NEVER from current chart price.
+- If TP1 RR is below 1.5, Final Signal MUST be WAIT. Never suggest holding to TP2 to fix a low RR.
+- Never move SL closer just to make RR look better. SL must stay beyond a real support/resistance level.- RR MUST be calculated ONLY from Limit Entry price, NEVER from current chart price.
 - Formula: Risk = |Entry - SL|, Reward = |TP - Entry|, RR = Reward / Risk.
 - Example: Entry 425, SL 431.50, TP1 417.61 => Risk 6.50, Reward 7.39, RR = 1.14R
 - NEVER use live price or support price for RR calculation.

@@ -1145,14 +1145,26 @@ If the photo IS a trading chart, do this professional analysis:
 STEP 1 - IDENTIFY:
 - Pair / Symbol, Timeframe, Current price (approx)
 
-STEP 2 - MULTI-STRATEGY ANALYSIS, each separately:
-1. Trend & Structure (MAIN): Find Swing Highs/Lows YOURSELF from photo. BOS or CHOCH? Higher Highs/Lows = Uptrend, Lower Highs/Lows = Downtrend. Find Liquidity above highs / below lows.2. Support & Resistance: 3 important supports + 3 resistances with numbers
-3. RSI & MACD (ONLY for confirmation): if visible say values, if NOT visible say "RSI not visible" - NEVER invent numbers.4. Candlestick: last pattern - pin bar, engulfing, doji?
-5. Volume & Momentum
-6. Fibonacci (ONLY for 15m entry): if visible, levels 0.382 and 0.618 for pullback entry. If NOT visible, do NOT invent.
-STEP 3 - COMBINE:
-Say each strategy votes LONG or SHORT or NEUTRAL.
+STEP 2 - STRUCTURE ANALYSIS, SIMPLE AND PRECISE:
+For EACH timeframe 4h, 1h, 30m, 15m separately find clear Swing Highs/Lows yourself.
+Swing High/Low = clear high/low with at least 2 lower/higher candles on each side. Ignore small noise.
+Uptrend = Higher Highs + Higher Lows. Downtrend = Lower Highs + Lower Lows. Unclear or equal highs/lows = RANGE.
+BOS = candle BODY closes beyond previous swing in trend direction. CHOCH = candle BODY closes beyond previous swing against previous trend.
+Wick beyond swing is NOT BOS/CHOCH, it is only liquidity sweep / rejection.
+Support/Resistance and TP ONLY from real previous swing highs/lows visible on chart. NEVER use price axis numbers.
+RSI & MACD only for confirmation: compare MACD line vs signal line and histogram sign. If not visible, say not visible, NEVER invent.
+Volume: if volume panel is not visible, say "Volume not visible". NEVER invent volume.
+Fibonacci: only if drawn on chart. If not drawn, say not drawn, NEVER invent levels.
 
+STEP 3 - COMBINE 4 TIMEFRAMES:
+4h = main direction. 1h = confirmation. 30m = setup, pullback or chasing. 15m = entry trigger only.
+LONG only if 4h up/range-up, 1h up, and 15m pullback + bullish CHOCH or bullish body close.
+SHORT only if 4h down/range-down, 1h down, and 15m pullback + bearish CHOCH or bearish body close.
+If 4h opposite to 15m = WAIT. If structure unclear = WAIT.
+If LONG price is directly under resistance, or SHORT price directly above support = WAIT, limit only.
+Entry only on 15m pullback to last Higher Low for LONG or last Lower High for SHORT.
+SL beyond invalidation swing: below last Higher Low for LONG, above last Lower High for SHORT. Do NOT use far EMA as SL.
+Calculate market entry RR to TP1 separately. If below 1R, market entry forbidden, say WAIT / LIMIT ONLY.
 STEP 4 - IF INFO MISSING:
 If only one timeframe sent, ask for 15m / 30m / 1h / 4h photos. If user wants comprehensive analysis, ask for RSI / MACD / Fibonacci photos. If user says "فقط همینو", analyze ONLY with these photos, do NOT invent indicators. If photo is NOT a chart (landscape, laptop, etc), just describe it and answer normally, NO trading signal.
 STEP 5 - FINAL SIGNAL, always in this format:

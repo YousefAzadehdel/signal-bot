@@ -1138,8 +1138,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # --- 4 PHOTO LOGIC - END ---
         prompt=f"""You are Rahavard, a professional crypto trader and Telegram assistant. Look at photo CAREFULLY. Reply ONLY in {lang_name}. NEVER greet again.
 
-If the photo is NOT a trading chart: just describe what you see and answer the caption question normally.
-
+STEP 0 - CHECK IMAGE TYPE FIRST: Is it a trading chart with candles, price and timeframe? If NO: forget trading completely. Identify what is in the photo, e.g. a spruce tree, a car, food, a document. Describe it simply, answer the caption if user asked something, then ask what they want to know about it. NEVER mention Entry, SL, TP, LONG, SHORT or signal for non-chart photos, and STOP there. Do not continue to STEP 1.
 If the photo IS a trading chart, do this professional analysis:
 
 STEP 1 - IDENTIFY:

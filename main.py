@@ -1167,6 +1167,11 @@ SL beyond invalidation swing: below last Higher Low for LONG, above last Lower H
 Calculate market entry RR to TP1 separately. If below 1R, market entry forbidden, say WAIT / LIMIT ONLY.
 STEP 4 - IF INFO MISSING:
 If only one timeframe sent, ask for 15m / 30m / 1h / 4h photos. If user wants comprehensive analysis, ask for RSI / MACD / Fibonacci photos. If user says "فقط همینو", analyze ONLY with these photos, do NOT invent indicators. If photo is NOT a chart (landscape, laptop, etc), just describe it and answer normally, NO trading signal.
+TP / RR RULE - VERY IMPORTANT:
+- TP1 must be BEFORE the first resistance for LONG, and BEFORE the first support for SHORT. Never place TP1 beyond it, unless a candle already CLOSED beyond it (confirmed breakout).
+- Never take TP from round axis numbers. TP must be a real support/resistance level from the chart.
+- Calculate RR to TP1 first. If RR to TP1 is below 1.5, Final Signal = WAIT, no trade. Do NOT move TP further away just to fix the RR.
+
 STEP 5 - FINAL SIGNAL, always in this format:
 
 📌 Pair:

@@ -1109,7 +1109,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         file=await context.bot.get_file(photo.file_id); photo_bytes=await file.download_as_bytearray(); img_part=genai.types.Part.from_bytes(data=bytes(photo_bytes),mime_type="image/jpeg"); history_text=get_history_text(user.id,limit=12); lang=get_lang(user.id); lang_name={"fa":"Persian","en":"English","ru":"Russian","tr":"Turkish"}.get(lang,"Persian"); user_q=caption if caption else "این عکس چیه؟ نظرت چیه?"
                 # --- 4 PHOTO LOGIC - START ---
         caption_low = user_q.lower()
-            if context.user_data.get("collecting_charts") and "فقط" not in caption_low and "only" not in caption_low and "همینو" not in caption_low:
+        if context.user_data.get("collecting_charts") and "فقط" not in caption_low and "only" not in caption_low and "همینو" not in caption_low:
             if user.id not in pending_photos:
                 pending_photos[user.id] = []
             pending_photos[user.id].append(img_part)

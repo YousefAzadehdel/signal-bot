@@ -436,10 +436,12 @@ def is_translation_request(msg):
     m=msg.lower().strip()
     if any(k in m for k in ["مترجم من باش","مترجم باش","بین ما ترجمه کن","ترجمه کن بین ما","be my translator","be our translator","translate between us","будь переводчиком","переводи между нами"]): return True
     if any(k in m for k in ["ترجمه کن","ترجمش کن","به انگلیسی بگو","به روسی بگو","به فارسی بگو","به ترکی بگو","به عربی بگو","به آلمانی بگو","translate","переведи","çevir"]): return True
+    if "به " in m and " بگو" in m and not any(k in m for k in ["به من بگو","به ما بگو"]): return True
     if any(k in m for k in ["او گفت","اون گفت","بهش بگو","بهش بگو که","tell him","tell her","скажи ему","скажи ей"]): return True
     return False
 def detect_target_lang_from_translate_msg(msg):
     m=msg.lower()
+    if "به " in m and " بگو" in m and "به من بگو" not in m: return m.split("به ",1)[1].split(" بگو",1)[0].strip()
     if any(k in m for k in ["به انگلیسی","to english","in english","на английский","ingilizce"]): return "en"
     if any(k in m for k in ["به روسی","to russian","in russian","на русский","rusça"]): return "ru"
     if any(k in m for k in ["به فارسی","to persian","to farsi","in persian","на персидский","farsça"]): return "fa"
@@ -465,13 +467,14 @@ def get_translator_reply(user_id,user_msg):
     target=detect_target_lang_from_translate_msg(user_msg)
     if not target: target=users_db.get(str(user_id),{}).get("translate_target","en")
     text_to_translate=user_msg
+    if " بگو" in text_to_translate and len(text_to_translate.split(" بگو")[0])<40: text_to_translate=text_to_translate.split(" بگو",1)[1].strip(" :\n")
     for prefix in ["این جمله را به انگلیسی بگو:","این جمله را به انگلیسی بگو","این جمله رو به انگلیسی بگو","به انگلیسی بگو","به روسی بگو","به فارسی بگو","به ترکی بگو","ترجمه کن","ترجمش کن","translate this","translate","переведи","بهش بگو","بهش بگو که","او گفت:","اون گفت:"]:
         if prefix in text_to_translate: text_to_translate=text_to_translate.replace(prefix,"").strip(); break
     if not text_to_translate or len(text_to_translate)<2:
         users_db.setdefault(str(user_id),{})["translate_target"]=target; save_users(users_db); set_topic(user_id,"translator")
         lang_names={"en":"انگلیسی","ru":"روسی","fa":"فارسی","tr":"ترکی"}
         return f"باشه، از الان هر چی بگی رو به {lang_names.get(target,target)} ترجمه می‌کنم 😊\nبگو چی می‌خوای بگی؟"
-    target_name={"en":"English","ru":"Russian","fa":"Persian (Farsi)","tr":"Turkish","ar":"Arabic","de":"German","fr":"French","es":"Spanish","kk":"Kazakh","uz":"Uzbek"}.get(target,"English")
+    target_name={"en":"English","ru":"Russian","fa":"Persian (Farsi)","tr":"Turkish","ar":"Arabic","de":"German","fr":"French","es":"Spanish","kk":"Kazakh","uz":"Uzbek"}.get(target,target)
     try:
         prompt=f"You are a professional translator. Translate to {target_name}. Output ONLY translation, keep tone, keep emojis. Text:\n{text_to_translate}\nTranslation in {target_name}:"
         translated=generate_with_fallback([prompt]).strip()

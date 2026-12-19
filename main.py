@@ -891,11 +891,11 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
-        if "تحلیل دقیق" in msg or msg.strip() in ["1", "۱"]:
-                context.user_data["collecting_charts"] = True
-                pending_photos[user.id] = []
-                await update.message.reply_text("باشه ✅ حالا ۴ تا عکس رو به ترتیب بفرست: اول 15m، بعد 30m، بعد 1h، آخر 4h")
-                return
+    if "تحلیل دقیق" in msg or msg.strip() in ["1", "۱"]:
+            context.user_data["collecting_charts"] = True
+            pending_photos[user.id] = []
+            await update.message.reply_text("باشه ✅ حالا ۴ تا عکس رو به ترتیب بفرست: اول 15m، بعد 30m، بعد 1h، آخر 4h")
+            return
     if is_admin(update):        
         if msg.startswith("/"): return
         pending_items[user.id] = {"type": "text", "text": msg}

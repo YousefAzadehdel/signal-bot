@@ -891,6 +891,11 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
+        if "تحلیل دقیق" in msg or msg.strip() in ["1", "۱"]:
+                context.user_data["collecting_charts"] = True
+                pending_photos[user.id] = []
+                await update.message.reply_text("باشه ✅ حالا ۴ تا عکس رو به ترتیب بفرست: اول 15m، بعد 30m، بعد 1h، آخر 4h")
+                return
     if is_admin(update):        
         if msg.startswith("/"): return
         pending_items[user.id] = {"type": "text", "text": msg}
@@ -1068,16 +1073,6 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     is_maybe_chart = any(w in caption.lower() for w in chart_words)
 
     # اگه کپشن در مورد تریده، اول از کاربر بپرس کیفیت بالا می‌خواد یا آزاد
-    if is_maybe_chart and "quality_mode" not in context.user_data:
-        context.user_data["pending_chart_photo"] = photo.file_id
-        context.user_data["pending_chart_caption"] = caption
-        await update.message.reply_text(
-            "این چارت رو دیدم 📊\n\nمی‌خوای با بالاترین کیفیت تحلیلش کنم؟\n\n"
-            "1️⃣ بالاترین کیفیت: 4 تا عکس بفرست (15m - 30m - 1h - 4h) با 3 تا EMA (9-21-50) + MACD + Volume\n"
-            "2️⃣ آزاد: همین عکسی که فرستادی رو تحلیل می‌کنم\n\n"
-            "1 یا 2 رو بفرست"
-        )
-        return
 
     # 1. اگه تو بودی -> 10 تا دکمه
     if is_admin(update):
@@ -1114,7 +1109,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         file=await context.bot.get_file(photo.file_id); photo_bytes=await file.download_as_bytearray(); img_part=genai.types.Part.from_bytes(data=bytes(photo_bytes),mime_type="image/jpeg"); history_text=get_history_text(user.id,limit=12); lang=get_lang(user.id); lang_name={"fa":"Persian","en":"English","ru":"Russian","tr":"Turkish"}.get(lang,"Persian"); user_q=caption if caption else "این عکس چیه؟ نظرت چیه?"
                 # --- 4 PHOTO LOGIC - START ---
         caption_low = user_q.lower()
-        if "فقط" not in caption_low and "only" not in caption_low and "همینو" not in caption_low:
+            if context.user_data.get("collecting_charts") and "فقط" not in caption_low and "only" not in caption_low and "همینو" not in caption_low:
             if user.id not in pending_photos:
                 pending_photos[user.id] = []
             pending_photos[user.id].append(img_part)
@@ -1131,6 +1126,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
             elif count >= 4:
                 all_parts = pending_photos[user.id]
                 pending_photos[user.id] = []
+                context.user_data["collecting_charts"] = False
                 # برای 4 تا عکس، بعدا باید prompt رو با all_parts بفرستیم
                 # فعلا img_part رو نگه میداریم، پایین تر درستش میکنیم
                 img_part = all_parts[0]  # موقت، قدم بعدی درست میشه
@@ -1143,6 +1139,8 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 STEP 0 - CHECK IMAGE TYPE FIRST: Is it a trading chart with candles, price and timeframe? If NO: forget trading completely. Identify what is in the photo, e.g. a spruce tree, a car, food, a document. Describe it simply, answer the caption if user asked something, then ask what they want to know about it. NEVER mention Entry, SL, TP, LONG, SHORT or signal for non-chart photos, and STOP there. Do not continue to STEP 1.
 If the photo IS a trading chart, do this professional analysis:
+IMPORTANT: You received {len(all_parts)} photo(s). If ONLY 1 photo: give a SHORT description only: pair, timeframe, trend, key levels. Do NOT do STEP 3, do NOT give entry/SL/TP. End your reply with exactly this line: اگه تحلیل دقیق میخوای بنویس: تحلیل دقیق
+If 4 photos: do the full analysis below.
 
 STEP 1 - IDENTIFY:
 - Pair / Symbol, Timeframe, Current price (approx)

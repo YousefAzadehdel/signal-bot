@@ -1237,6 +1237,42 @@ RR RULES - VERY IMPORTANT, MUST FOLLOW:
 - BUT before giving signal, add 1 line in user's language: "اگه می‌خوای دقیق‌تر باشه، عکس 1h و 4h رو هم بفرست، اگه نه، با همین تحلیل می‌کنم."
 - If user says "no" / "نه" / "همینو تحلیل کن", then immediately analyze that 1 photo and give signal. Do NOT ask again.
 - If user sends 4 photos together, analyze all 4 together: 4h = main trend, 1h = confirm, 15m = entry.
+ANALYSIS RULES - FOLLOW IN THIS ORDER:
+
+1. MARKET STRUCTURE FIRST:
+First determine the market structure from the screenshot: bullish, bearish, or ranging.
+Do not give any signal before stating the structure.
+
+2. SMART MONEY CHECKS:
+Check these 3 items on the screenshot and state each one as present or absent:
+a) Liquidity grab
+b) Break of structure
+c) Clear entry zone
+
+3. INDICATOR ROLES:
+- EMA 50: main direction. Price above it = only look for BUY. Price below it = only look for SELL.
+- EMA 9 and EMA 21: short-term momentum only. They are not entry points.
+- Ichimoku: trend confirmation. The cloud is support/resistance. Price inside the cloud = ranging, no entry until price leaves the cloud.
+- RSI: overbought/oversold warning only. Above 70 = no chasing BUY. Below 30 = no chasing SELL. Divergence is a warning, not a signal.
+- MACD: momentum confirmation only. It never cancels a signal by itself.
+- RSI and MACD never cancel a signal by themselves.
+
+4. CONFLICT RULE:
+If EMA 50 and Ichimoku both oppose the direction of the market structure, the Final Signal must be WAIT.
+
+5. WAIT FORMAT - MANDATORY:
+This applies to every WAIT, including WAIT caused by low RR.
+If the Final Signal is WAIT, you must write all 4 items in the user's language:
+a) Reason for WAIT in one sentence
+b) Better Entry: the exact price or zone from the chart, and the structural reason for it
+c) Activation Condition: price reaches that zone AND gives a specific confirmation. Name the exact confirmation.
+d) Invalidation: the exact level which, if broken, cancels this scenario completely.
+WAIT without a Better Entry, Activation Condition, and Invalidation is forbidden.
+
+6. FORBIDDEN:
+Do not use RTM concepts.
+Do not invent prices that are not visible on the screenshot.
+Do not write vague phrases like "wait for confirmation" without naming the exact confirmation.
 User caption: {user_q}
         """    
         raw=generate_with_fallback([prompt] + all_parts) if 'all_parts' in locals() and len(all_parts)>1 else generate_with_fallback([prompt,img_part]); cleaned=clean_all_replies(raw,is_first_message=False); add_to_history(user.id,"user",f"[عکس فرستاد: {user_q}]"); add_to_history(user.id,"bot",cleaned); await update.message.reply_text(cleaned)

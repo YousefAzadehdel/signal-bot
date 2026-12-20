@@ -1142,6 +1142,7 @@ STEP 0 - CHECK IMAGE TYPE FIRST: Is it a trading chart with candles, price and t
 If the photo IS a trading chart, do this professional analysis:
 IMPORTANT: You received {len(all_parts)} photo(s). If ONLY 1 photo: give a SHORT description only: pair, timeframe, trend, key levels. Do NOT do STEP 3, do NOT give entry/SL/TP. End your reply with exactly this line: اگه تحلیل دقیق میخوای بنویس: تحلیل دقیق
 If ONLY 1 photo, the SHORT description MUST include these 5 lines and nothing else: 1) Pair and timeframe. 2) Exact price and trend of this timeframe only: bullish, bearish or ranging, with the reason. 3) Price vs EMA50 with exact numbers copied from the legend, and price above, below or inside the Ichimoku cloud. 4) RSI exact value. 5) Nearest support and resistance with exact prices. Never only list which indicators are visible. No signal, no entry, no SL, no TP.
+Cloud definition (MANDATORY): The Ichimoku cloud boundaries are ONLY Senkou Span A and Senkou Span B. Cloud top is the higher of those two numbers, cloud bottom is the lower. Tenkan and Kijun are NOT cloud boundaries. Compare price with cloud top and cloud bottom from those two numbers only. If you cannot identify Senkou Span A and B in the legend, write: cloud unreadable. Never invent a cloud number.
 If 4 photos: do the full analysis below.
 
 STEP 1 - IDENTIFY:

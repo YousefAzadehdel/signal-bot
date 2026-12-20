@@ -1200,15 +1200,18 @@ STEP 5 - FINAL SIGNAL, always in this format:
 ⏰ Timeframe:
 🧭 Market Structure (MANDATORY, one line per timeframe shown): 15m: bullish/bearish/ranging + HH/HL or LH/LL, 30m: ..., 1h: ..., 4h: ...
 💧 Smart Money Check (MANDATORY): Liquidity taken or resting: ... | Structure break BOS/CHoCH: ... | Entry zone order block/FVG: ...
+Evidence rule (do not print this line): Market Structure for each timeframe MUST include the last swing high price and last swing low price. Smart Money claims MUST include prices: liquidity = the exact level swept or resting, BOS/CHoCH = the exact level broken and whether a candle closed beyond it, order block/FVG = its price range and timeframe. If you cannot point to a price on the chart for a claim, write: not seen. Banned generic phrases: liquidity collected recently, no clear structure, no valid zone, without a price next to them.
 📈 Indicators (MANDATORY): EMA price above/below: ... | Ichimoku above/below/inside cloud: ... | RSI value and direction: ... | MACD histogram/cross: ... If an indicator is not visible, write: not visible. Never invent values.
 🔢 Exact Numbers (MANDATORY): For each timeframe copy the exact numbers from the chart legend: price=..., EMA50=..., cloud top=..., cloud bottom=..., RSI=... Then state above/below ONLY by comparing those copied numbers. If a number is not readable, write: unreadable. Never estimate or guess a number.
 ✅ Consistency Check (MANDATORY): For each timeframe write: price vs EMA50 = above/below, based ONLY on your Exact Numbers. Every price level you mention later (support, resistance, cloud top/bottom, entry, SL, TP) must match a number from Exact Numbers or a visible swing high/low, and you must state which timeframe that number comes from. Never contradict your own Exact Numbers.
 🚫 No Contradiction (MANDATORY): Before writing Final Signal, re-check Market Structure, Smart Money and Indicators against your Consistency Check. If price is below EMA50 and inside or below the cloud, you must NOT claim price above EMA, bullish BOS/CHoCH, or support at the upper cloud edge. If no clear structure break is visible, write: none clear.
 ⏳ Conditional Entry Rule: If the entry is a future limit price that price has not reached yet, Final Signal MUST be WAIT with an activation condition (confirmation candle at that level), never LONG or SHORT. LONG/SHORT only when the entry is executable now.
+Trigger prices (MANDATORY when WAIT): Write both scenarios with exact prices taken from your Exact Numbers or swing highs/lows: Long trigger = a 1h candle close above [exact resistance price]. Short trigger = a 1h candle close below [exact support price]. Also write what invalidates each scenario. Banned vague phrases: wait for valid support, wait for confirmation, wait for structure, without an exact price next to them.
 📊 Overall Trend:
 📐 RR CHECK (write this BEFORE Final Signal): Entry=..., SL=..., TP1=..., RR to TP1 = ...R. If RR is below 1.5, Final Signal MUST be WAIT. No exceptions.
 TP2 and TP3: only write them if they are real support/resistance levels. If there is no real level, write TP2: - and TP3: -
 🎯 Final Signal: LONG or SHORT or WAIT
+WAIT format (MANDATORY): If Final Signal is WAIT, after Final Signal write ONLY the long trigger, the short trigger and one short reason. Do NOT print Entry, Market Entry, Limit Entry, Stop Loss, TP1, TP2, TP3, RR or Confidence lines. Those lines are ONLY for LONG or SHORT. In RR CHECK write: not applicable, WAIT. Never invent an entry just to calculate RR.
 💰 Entry:
 - Market Entry: ...
 - Limit Entry: ...

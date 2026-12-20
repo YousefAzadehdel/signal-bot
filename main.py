@@ -1141,6 +1141,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 STEP 0 - CHECK IMAGE TYPE FIRST: Is it a trading chart with candles, price and timeframe? If NO: forget trading completely. Identify what is in the photo, e.g. a spruce tree, a car, food, a document. Describe it simply, answer the caption if user asked something, then ask what they want to know about it. NEVER mention Entry, SL, TP, LONG, SHORT or signal for non-chart photos, and STOP there. Do not continue to STEP 1.
 If the photo IS a trading chart, do this professional analysis:
 IMPORTANT: You received {len(all_parts)} photo(s). If ONLY 1 photo: give a SHORT description only: pair, timeframe, trend, key levels. Do NOT do STEP 3, do NOT give entry/SL/TP. End your reply with exactly this line: اگه تحلیل دقیق میخوای بنویس: تحلیل دقیق
+If ONLY 1 photo, the SHORT description MUST include these 5 lines and nothing else: 1) Pair and timeframe. 2) Exact price and trend of this timeframe only: bullish, bearish or ranging, with the reason. 3) Price vs EMA50 with exact numbers copied from the legend, and price above, below or inside the Ichimoku cloud. 4) RSI exact value. 5) Nearest support and resistance with exact prices. Never only list which indicators are visible. No signal, no entry, no SL, no TP.
 If 4 photos: do the full analysis below.
 
 STEP 1 - IDENTIFY:

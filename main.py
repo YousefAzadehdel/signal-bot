@@ -1198,6 +1198,7 @@ STEP 5 - FINAL SIGNAL, always in this format:
 💧 Smart Money Check (MANDATORY): Liquidity taken or resting: ... | Structure break BOS/CHoCH: ... | Entry zone order block/FVG: ...
 📈 Indicators (MANDATORY): EMA price above/below: ... | Ichimoku above/below/inside cloud: ... | RSI value and direction: ... | MACD histogram/cross: ... If an indicator is not visible, write: not visible. Never invent values.
 🔢 Exact Numbers (MANDATORY): For each timeframe copy the exact numbers from the chart legend: price=..., EMA50=..., cloud top=..., cloud bottom=..., RSI=... Then state above/below ONLY by comparing those copied numbers. If a number is not readable, write: unreadable. Never estimate or guess a number.
+✅ Consistency Check (MANDATORY): For each timeframe write: price vs EMA50 = above/below, based ONLY on your Exact Numbers. Every price level you mention later (support, resistance, cloud top/bottom, entry, SL, TP) must match a number from Exact Numbers or a visible swing high/low, and you must state which timeframe that number comes from. Never contradict your own Exact Numbers.
 📊 Overall Trend:
 📐 RR CHECK (write this BEFORE Final Signal): Entry=..., SL=..., TP1=..., RR to TP1 = ...R. If RR is below 1.5, Final Signal MUST be WAIT. No exceptions.
 TP2 and TP3: only write them if they are real support/resistance levels. If there is no real level, write TP2: - and TP3: -

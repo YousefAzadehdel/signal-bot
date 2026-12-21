@@ -972,22 +972,7 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
         elif lang=="tr": txt="Tamam 😊 Fotoğrafı bu cümleyle gönder.\nÖrneğin fotoğrafı gönder ve açıklama kısmına «arka planı deniz yap» yaz"
         else: txt="Ok 😊 Send the photo with that text in caption.\nFor example send photo and write «make background sea»"
         await update.message.reply_text(txt); return
-        if is_voice_request(msg):
-        scripts=[("ru",r'[А-Яа-яЁё]+'),("el",r'[Α-Ωα-ω]+'),("he",r'[א-ת]+'),("hi",r'[ऀ-ॿ]+'),("zh-CN",r'[一-鿿]+'),("ja",r'[぀-ヿ]+'),("ko",r'[가-힯]+'),("ka",r'[ა-ჿ]+'),("hy",r'[԰-֏]+'),("ar",r'[؀-ۿ]+'),("en",r'[A-Za-z]+')]
-        found=[(l,re.findall(p,msg)) for l,p in scripts if re.findall(p,msg)]
-        if len(found)>1: found=[x for x in found if x[0]!="ar"] or found
-        if any(k in msg for k in ["تلفظ","pronounce","произнош"]) and found:
-            vlang,words=found[0]
-            if vlang=="ar" and re.search(r'[پچگژ]',msg): vlang="fa"
-            reply=' ... '.join(words*2); ok=await send_voice_reply(context,update.effective_chat.id,reply,vlang); await update.message.reply_text(f"🎤 {reply}")
-            if not ok: await update.message.reply_text("ویس رو نتونستم بفرستم 😅")
-            return
-        lang=detect_lang_from_msg(msg) or get_lang(user.id)
-        reply=get_chat_reply(user.id,user.first_name or "",msg+" (Reply in the same language as my message.)")
-        if reply:
-            reply=clean_all_replies(reply,is_first_message=False); ok=await send_voice_reply(context,update.effective_chat.id,reply,lang); await update.message.reply_text(f"🎤 {reply}")
-            if not ok: await update.message.reply_text("ویس رو نتونستم بفرستم، متنش رو بالا نوشتم 😅")
-        return
+        if is_voice_request(msg):  await voice_block(update,context,user,msg); return
         if is_hide_buttons_request(msg):
         hide_buttons_for(user.id); lang=get_lang(user.id); txt="باشه، دکمه‌ها رو برداشتم ✅\nتا وقتی خودت نگی، دیگه نشونشون نمیدم." if lang=="fa" else ("Done, I removed buttons ✅" if lang=="en" else "Готово, убрал кнопки ✅"); await update.message.reply_text(txt,reply_markup=ReplyKeyboardRemove()); return
     if is_show_buttons_request(msg):
@@ -1511,4 +1496,20 @@ def main():
     app.add_handler(CallbackQueryHandler(handle_callback)); app.add_handler(ChatJoinRequestHandler(handle_join_request)); app.add_handler(ChatMemberHandler(handle_member,ChatMemberHandler.CHAT_MEMBER))
     app.add_handler(MessageHandler(filters.PHOTO,handle_photo)); app.add_handler(MessageHandler(filters.VOICE,handle_voice)); app.add_handler(MessageHandler(filters.AUDIO,handle_voice)); app.add_handler(MessageHandler(filters.VIDEO,handle_video)); app.add_handler(MessageHandler(filters.VIDEO_NOTE,handle_video)); app.add_handler(MessageHandler(filters.StatusUpdate.WEB_APP_DATA, handle_webapp_data)); app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND,handle_text))
     print("Bot started..."); app.run_polling(drop_pending_updates=True)
+async def voice_block(update,context,user,msg):
+        scripts=[("ru",r'[А-Яа-яЁё]+'),("el",r'[Α-Ωα-ω]+'),("he",r'[א-ת]+'),("hi",r'[ऀ-ॿ]+'),("zh-CN",r'[一-鿿]+'),("ja",r'[぀-ヿ]+'),("ko",r'[가-힯]+'),("ka",r'[ა-ჿ]+'),("hy",r'[԰-֏]+'),("ar",r'[؀-ۿ]+'),("en",r'[A-Za-z]+')]
+        found=[(l,re.findall(p,msg)) for l,p in scripts if re.findall(p,msg)]
+        if len(found)>1: found=[x for x in found if x[0]!="ar"] or found
+        if any(k in msg for k in ["تلفظ","pronounce","произнош"]) and found:
+                vlang,words=found[0]
+                if vlang=="ar" and re.search(r'[پچگژ]',msg): vlang="fa"
+                reply=' ... '.join(words*2); ok=await send_voice_reply(context,update.effective_chat.id,reply,vlang); await update.message.reply_text(f"🎤 {reply}")
+                if not ok: await update.message.reply_text("ویس رو نتونستم بفرستم 😅")
+                return
+                lang=detect_lang_from_msg(msg) or get_lang(user.id)
+                reply=get_chat_reply(user.id,user.first_name or "",msg+" (Reply in the same language as my message.)")
+                if reply:
+                    reply=clean_all_replies(reply,is_first_message=False); ok= await send_voice_reply(context,update.effective_chat.id,reply,lang);                                        await update.message.reply_text(f"🎤 {reply}")
+                if not ok: await update.message.reply_text("ویس رو نتونستم بفرستم، متنش رو بالا نوشتم 😅")
 if __name__=="__main__": main()
+    

@@ -355,8 +355,8 @@ async def send_voice_reply(context,chat_id,text,lang="fa"):
                 except Exception as e2: print("tts try2 failed:",e2)
             return False
     except Exception as e: print("tts error:",e); return False
-    def is_voice_request(msg):
-        m=msg.lower(); return any(k in m for k in ["ویس بفرست","ویس بگو","با صدا بگو","صدات رو بفرست","صوتی بگو","با ویس","send voice","voice message","отправь голосовое","скажи голосом","голосом"])
+def is_voice_request(msg):
+            m=msg.lower(); return any(k in m for k in ["ویس بفرست","ویس بگو","با صدا بگو","صدات رو بفرست","صوتی بگو","با ویس","send voice","voice message","отправь голосовое","скажи голосом","голосом","با صدا","صدا بفرست","تلفظ رو بگو","تلفظش رو بگو","تلفظ کن","ویس بده"]) 
 def is_banned(uid): return str(uid) in banned_users
 def ban_user(uid):
     banned_users.add(str(uid)); save_banned()

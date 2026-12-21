@@ -1190,7 +1190,7 @@ TP / RR RULE - VERY IMPORTANT:
 - If RSI shows divergence against your direction on 1h or 4h, or MACD histogram is shrinking toward zero, mention it and subtract 10 from Confidence.
 - Every WAIT must include a clear trigger: the exact price level and what must happen there (bounce, rejection, or candle close above/below) to enter. Never just say wait.
 - Every limit plan expires: state "valid only if price reaches Entry before TP1". If price hits TP1 first, plan is cancelled.
-- Invalidation: state one price that proves the idea wrong before Entry is hit.
+- - Invalidation: one exact price number copied from a swing high or swing low printed above, in this form: a 1h candle closing above/below NUMBER proves the idea wrong. Vague words without a number are forbidden. state one price that proves the idea wrong before Entry is hit.
 - Entry, SL, TP1, TP2 must be in correct order. LONG: SL < Entry < TP1 < TP2. SHORT: TP2 < TP1 < Entry < SL. Check this order before answering, fix if wrong.
 - Volume: if Volume is visible, say if the last move had rising or falling volume. A breakout with falling volume is weak, subtract 10 from Confidence.
 - No chasing: if price is more than 1.5% above EMA21 on 1h for LONG (or below for SHORT), no Market Entry, only WAIT or limit at support.
@@ -1222,7 +1222,8 @@ Trigger prices (MANDATORY when WAIT): Write both scenarios with exact prices tak
 📐 RR CHECK (write this BEFORE Final Signal): If Final Signal will be WAIT, write only: not applicable, WAIT. Only for LONG or SHORT write Entry, SL, TP1 and RR to TP1. If RR is below 1.5, Final Signal MUST be WAIT. No exceptions.
 TP2 and TP3: only write them if they are real support/resistance levels. If there is no real level, write TP2: - and TP3: -
 🎯 Final Signal: LONG or SHORT or WAIT
-WAIT format (MANDATORY): If Final Signal is WAIT, after Final Signal write ONLY the long trigger, the short trigger and one short reason. Do NOT print Entry, Market Entry, Limit Entry, Stop Loss, TP1, TP2, TP3, RR or Confidence lines. Those lines are ONLY for LONG or SHORT. In RR CHECK write: not applicable, WAIT. Never invent an entry just to calculate RR.
+WAIT format (MANDATORY): If Final Signal is WAIT, after Final Signal write ONLY one short reason, the long trigger, the short trigger and the invalidation. Do NOT print Entry, Market Entry, Limit Entry, Stop Loss, TP1, TP2, TP3, RR or Confidence lines. Those lines are ONLY for LONG or SHORT. In RR CHECK write: not applicable, WAIT. Never invent an entry just to calculate RR. The answer MUST end with the Invalidation line. No summary, no explanation paragraph, and no opinion after it.
+No summary, no explanation paragraph, and no opinion after it.
 💰 Entry:
 - Market Entry: ...
 - Limit Entry: ...
@@ -1291,7 +1292,7 @@ If the Final Signal is WAIT, you must write all 4 items in the user's language:
 a) Reason for WAIT in one sentence
 b) Better Entry: the exact price or zone from the chart, and the structural reason for it
 c) Activation Condition: price reaches that zone AND gives a specific confirmation. Name the exact confirmation.
-d) Invalidation: the exact level which, if broken, cancels this scenario completely.
+d) - Invalidation: one exact price number copied from a swing high or swing low printed above, in this form: a 1h candle closing above/below NUMBER proves the idea wrong. Vague words without a number are forbidden. the exact level which, if broken, cancels this scenario completely.
 WAIT without a Better Entry, Activation Condition, and Invalidation is forbidden.
 
 6. FORBIDDEN:

@@ -977,8 +977,8 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
                 hide_buttons_for(user.id); lang=get_lang(user.id); txt="باشه، دکمه‌ها رو برداشتم ✅\nتا وقتی خودت نگی، دیگه نشونشون نمیدم." if lang=="fa" else ("Done, I removed buttons ✅" if lang=="en" else "Готово, убрал кнопки ✅"); await update.message.reply_text(txt,reply_markup=ReplyKeyboardRemove()); return
     if is_show_buttons_request(msg):
                 show_buttons_for(user.id); lang=get_lang(user.id); txt="باشه، دکمه‌ها رو برگردوندم 😊" if lang=="fa" else ("Done, buttons are back 😊" if lang=="en" else "Готово, вернул кнопки 😊"); await update.message.reply_text(txt,reply_markup=get_keyboard_or_none(user.id,get_welcome_keyboard(user.id))); return
-        low=msg.lower()
-    if any(k in low for k in ["روسی بلد نیستم","روسی نمی‌دونم","روسی نمیفهمم","не знаю русский"]): set_lang(user.id,"ru"); set_topic(user.id,"onboarding"); await update.message.reply_text("Аа, понял 😊 Ничего страшного.\nДавай тогда по-русски говорить.\n\nСкажи, как ты меня нашел? Тебя кто-то пригласил или ты сам меня нашел?"); return
+        
+    if any(k in (low:=msg.lower()) for k in ["روسی بلد نیستم","روسی نمی‌دونم","روسی نمیفهمم","не знаю русский"]): set_lang(user.id,"ru"); set_topic(user.id,"onboarding"); await update.message.reply_text("Аа, понял 😊 Ничего страшного.\nДавай тогда по-русски говорить.\n\nСкажи, как ты меня нашел? Тебя кто-то пригласил или ты сам меня нашел?"); return
     if any(k in low for k in ["انگلیسی بلد نیستم","انگلیسی نمی‌دونم","не знаю английский","don't know english"]): set_lang(user.id,"en"); set_topic(user.id,"onboarding"); await update.message.reply_text("Ah, I see 😊 No problem.\nLet's talk in English then.\n\nTell me, how did you find me?"); return
     if any(k in low for k in ["فارسی بلد نیستم","فارسی نمی‌دونم"]): set_lang(user.id,"fa"); set_topic(user.id,"onboarding"); await update.message.reply_text("آهان فهمیدم 😊 مشکلی نیست.\nپس فارسی حرف بزنیم.\n\nبگو ببینم، تو از کجا پیدام کردی؟"); return
     if is_preview_request(msg):

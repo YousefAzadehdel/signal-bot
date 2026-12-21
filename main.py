@@ -1148,7 +1148,7 @@ The numeric comparison is the FINAL verdict. Visual impression can NEVER overrid
 IMPORTANT CORRECTION, this overrides the cloud rules above: Senkou Span A and B in the legend are shifted 26 candles into the future, so legend cloud numbers are NOT the cloud under the current price. NEVER compare price with legend Senkou numbers. Read cloud top and cloud bottom at the CURRENT candle from the price axis where the cloud edges are, and mark them approximate with ~. Decide above, below or inside from those axis values. EMA50 and RSI legend numbers are exact and must still be copied exactly.
 In Exact Numbers, cloud top and cloud bottom are the approximate axis values at the current candle marked with ~, never legend Senkou numbers. An order block or FVG is a candle zone, never the Ichimoku cloud and never an EMA; if you cannot see a clear candle zone with a price range, write: not seen. RR CHECK override: if the signal will be WAIT, write only: RR CHECK: not applicable, WAIT. Calculating RR with an invented entry is forbidden.
 If 4 photos: do the full analysis below.
-
+Legend order: EMA values are EMA20, EMA50, EMA100, EMA200 in that order, take the SECOND value as EMA50, never EMA200. RSI line has RSI first and its MA second, take the FIRST value as RSI.
 STEP 1 - IDENTIFY:
 - Pair / Symbol, Timeframe, Current price (approx)
 

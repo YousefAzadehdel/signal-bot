@@ -721,10 +721,10 @@ async def start(update:Update,context:ContextTypes.DEFAULT_TYPE):
     if is_admin(update): await update.message.reply_text("سلام ادمین!\nسیگنال رو بفرست تا بفرستم توی گروه ✅\n/link - رفرال\n/stats - آمار\n/preview - پیش‌نمایش\n/ban <id> - بن کردن\n/unban <id> - آزاد کردن\n/restart - ریستارت"); return
     if is_banned(user.id): await update.message.reply_text(TEXTS["fa"]["banned_msg"]+"\n\n"+TEXTS["en"]["banned_msg"]+"\n\n"+TEXTS["ru"]["banned_msg"]); return
     uid=str(user.id)
-        is_new = uid not in users_db
+    is_new = uid not in users_db
     if user.id not in ADMIN_IDS:
-        try:
-            await context.bot.send_message(chat_id=ADMIN_IDS[0], text=f"🚀 استارت جدید\n👤 {user.first_name or '-'}\n@{user.username or '-'}\n🆔 {uid}\n🌐 {user.language_code or '-'}\n{'🆕 کاربر جدیده' if is_new else '🔁 قبلاً اومده بوده'}")
+      try:
+          await context.bot.send_message(chat_id=ADMIN_IDS[0], text=f"🚀 استارت جدید\n👤 {user.first_name or '-'}\n@{user.username or '-'}\n🆔 {uid}\n🌐 {user.language_code or '-'}\n{'🆕 کاربر جدیده' if is_new else '🔁 قبلاً اومده بوده'}")
         except Exception:
             pass
     if users_db.get(uid,{}).get("registered") and users_db.get(uid,{}).get("status")!="rejected":

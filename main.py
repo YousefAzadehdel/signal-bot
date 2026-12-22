@@ -1049,10 +1049,8 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
     await context.bot.send_chat_action(chat_id=update.effective_chat.id,action="typing"); reply=get_chat_reply(user.id,user.first_name or "",msg)
     if reply:
         topic=get_topic(user.id); kb=get_keyboard_or_none(user.id,get_welcome_keyboard(user.id)) if topic in ["ask_group","register"] else None
-        if any(k in reply for k in ["ارسال ویس","[VOICE","voice message","голосовое","sesli mesaj","语音","音声","음성"]):
-            reply=re.sub(r'\*?\[[^\]]*(ویس|VOICE|голос|voice)[^\]]*\]\*?','',reply,flags=re.I)
-            hist_text=" ".join(h.get("text","") for h in reversed(chat_history.get(int(user.id),[])) if h.get("role")!="user")
-            src=reply+" "+hist_text
+        if any(k in reply for k in ["ویس","وویس","VOICE","voice","голос","sesli","语音","音声","음성","صوتی"]):            reply=re.sub(r'\*?\[[^\]]*(ویس|VOICE|голос|voice)[^\]]*\]\*?','',reply,flags=re.I)
+            reply=" ".join(s for s in re.split(r'(?<=[.!؟])\s+',reply) if not any(k in s for k in ["ویس","وویس","VOICE","voice","голос"]))            src=reply+" "+hist_text
             quoted=re.findall(r'[«"“]([^«»"”]{2,40})[»"”]',src)
             scripts=[("ru",r'[А-Яа-яЁё]+'),("el",r'[Α-Ωα-ω]+'),("he",r'[א-ת]+'),("hi",r'[ऀ-ॿ]+'),("zh-CN",r'[一-鿿]+'),("ja",r'[぀-ヿ]+'),("ko",r'[가-힯]+'),("ka",r'[ა-ჿ]+'),("hy",r'[԰-֏]+'),("en",r'[A-Za-zÀ-ÿĞğİıŞşÇçÖöÜü]{2,}')]
             found=[(l,re.findall(p,src)) for l,p in scripts if re.findall(p,src)]

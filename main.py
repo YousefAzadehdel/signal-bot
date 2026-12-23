@@ -902,7 +902,11 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         cities=[("آلماتی","ALA"),("آستانه","NQZ"),("تهران","THR"),("استانبول","IST"),("ایروان","EVN")]
         kb=InlineKeyboardMarkup([[InlineKeyboardButton(n,callback_data=f"t_from_{c}")] for n,c in cities])
         await q.edit_message_text("🛫 مبدأ رو انتخاب کن:",reply_markup=kb); return
-
+    if q.data.startswith("t_from_"):
+        context.user_data["t_from"]=q.data[7:]
+        cities=[("آلماتی","ALA"),("آستانه","NQZ"),("تهران","THR"),("استانبول","IST"),("ایروان","EVN")]
+        kb=InlineKeyboardMarkup([[InlineKeyboardButton(n,callback_data=f"t_to_{c}")] for n,c in cities if c!=context.user_data["t_from"]])
+        await q.edit_message_text("🛬 مقصد رو انتخاب کن:",reply_markup=kb); return
 async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()

@@ -893,10 +893,23 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
     except Exception as e:
         print("webapp error:", e)
 
+async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE):
+    q=update.callback_query; await q.answer()
+    if q.data=="ticket_write":
+        context.user_data["ticket_write"]=True
+        await q.edit_message_text("✍️ بنویس از کجا به کجا و چه تاریخی؟\nمثلاً: آلماتی به تهران ۱۵ ژانویه"); return
+    if q.data=="ticket_btn":
+        cities=[("آلماتی","ALA"),("آستانه","NQZ"),("تهران","THR"),("استانبول","IST"),("ایروان","EVN")]
+        kb=InlineKeyboardMarkup([[InlineKeyboardButton(n,callback_data=f"t_from_{c}")] for n,c in cities])
+        await q.edit_message_text("🛫 مبدأ رو انتخاب کن:",reply_markup=kb); return
+
 async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()
-    if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return
+    if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return 
+    if any(w in msg.lower() for w in ["بلیط","بلیت","پرواز","هواپیما","ticket","flight","билет","рейс","самолёт","самолет"]):
+            kb=InlineKeyboardMarkup([[InlineKeyboardButton("🔘 دکمه‌ای انتخاب می‌کنم",callback_data="ticket_btn"),InlineKeyboardButton("✍️ خودم می‌نویسم",callback_data="ticket_write")]])
+            await update.message.reply_text("✈️ دنبال بلیطی؟ چطوری بگردم؟",reply_markup=kb); return
     if "تحلیل دقیق" in msg or msg.strip() in ["1", "۱"]:
             context.user_data["collecting_charts"] = True
             pending_photos[user.id] = []
@@ -1512,7 +1525,7 @@ def main():
     request=HTTPXRequest(connect_timeout=30,read_timeout=30,write_timeout=30,pool_timeout=30)
     app=Application.builder().token(BOT_TOKEN).request(request).build()
     app.add_handler(CommandHandler("start",start)); app.add_handler(CommandHandler("link",link_command)); app.add_handler(CommandHandler("reset",reset_command)); app.add_handler(CommandHandler("restart",restart_command)); app.add_handler(CommandHandler("ban",ban_command)); app.add_handler(CommandHandler("unban",unban_command)); app.add_handler(CommandHandler("stats",stats_command)); app.add_handler(CommandHandler("preview",preview_command))
-    app.add_handler(CallbackQueryHandler(handle_callback)); app.add_handler(ChatJoinRequestHandler(handle_join_request)); app.add_handler(ChatMemberHandler(handle_member,ChatMemberHandler.CHAT_MEMBER))
+app.add_handler(CallbackQueryHandler(handle_ticket_callback,pattern="^(ticket_|t_)"));     app.add_handler(CallbackQueryHandler(handle_callback)); app.add_handler(ChatJoinRequestHandler(handle_join_request)); app.add_handler(ChatMemberHandler(handle_member,ChatMemberHandler.CHAT_MEMBER))
     app.add_handler(MessageHandler(filters.PHOTO,handle_photo)); app.add_handler(MessageHandler(filters.VOICE,handle_voice)); app.add_handler(MessageHandler(filters.AUDIO,handle_voice)); app.add_handler(MessageHandler(filters.VIDEO,handle_video)); app.add_handler(MessageHandler(filters.VIDEO_NOTE,handle_video)); app.add_handler(MessageHandler(filters.StatusUpdate.WEB_APP_DATA, handle_webapp_data)); app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND,handle_text))
     print("Bot started..."); app.run_polling(drop_pending_updates=True)
 async def voice_block(update,context,user,msg):

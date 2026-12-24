@@ -913,7 +913,7 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         days=[date.today()+timedelta(days=i) for i in range(7)]
         kb=InlineKeyboardMarkup([[InlineKeyboardButton(d.strftime("%Y-%m-%d"),callback_data=f"t_date_{d.isoformat()}")] for d in days])
         await q.edit_message_text("📅 تاریخ سفر رو انتخاب کن:",reply_markup=kb); return 
-  async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
+async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
     try:
     user=update.effective_user; msg=update.message.text.strip()
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return 

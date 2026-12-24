@@ -909,10 +909,23 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         await q.edit_message_text("🛬 مقصد رو انتخاب کن:",reply_markup=kb); return 
     if q.data.startswith("t_to_"):
         context.user_data["t_to"]=q.data[5:]
-        from datetime import date,timedelta
-        days=[date.today()+timedelta(days=i) for i in range(7)]
-        kb=InlineKeyboardMarkup([[InlineKeyboardButton(d.strftime("%Y-%m-%d"),callback_data=f"t_date_{d.isoformat()}")] for d in days])
-        await q.edit_message_text("📅 تاریخ سفر رو انتخاب کن:",reply_markup=kb); return 
+        from datetime import date
+        months=[(date.today().year+(date.today().month-1+i)//12,(date.today().month-1+i)%12+1) for i in range(6)]
+        names=["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"]
+        kb=InlineKeyboardMarkup([[InlineKeyboardButton(f"{names[m-1]} {y}",callback_data=f"t_month_{y}-{m:02d}")] for y,m in months])
+        await q.edit_message_text("📅 ماه سفر رو انتخاب کن:",reply_markup=kb); return
+    if q.data.startswith("t_month_"):
+        import calendar
+        from datetime import date
+        y,m=map(int,q.data[8:].split("-"))
+        nd=calendar.monthrange(y,m)[1]
+        days=[d for d in range(1,nd+1) if date(y,m,d)>=date.today()]
+        rows=[[InlineKeyboardButton(str(d),callback_data=f"t_date_{y}-{m:02d}-{d:02d}") for d in days[i:i+7]] for i in range(0,len(days),7)]
+        kb=InlineKeyboardMarkup(rows)
+        await q.edit_message_text(f"📅 روز سفر رو انتخاب کن ({y}-{m:02d}):",reply_markup=kb); return
+    if q.data.startswith("t_date_"):
+        context.user_data["t_date"]=q.data[7:]
+        await q.edit_message_text(f"✈️ {context.user_data.get('t_from')} ← {context.user_data.get('t_to')}\n📅 {context.user_data['t_date']}"); return 
 async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()

@@ -894,7 +894,7 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
         print("webapp error:", e)
 
 async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE):
-    q=update.callback_query; await q.answer()
+    q=update.callback_query; await q.answer() ;print("TICKET CLICK:",q.data,flush=True)
     if q.data=="ticket_write":
         context.user_data["ticket_write"]=True
         await q.edit_message_text("✍️ بنویس از کجا به کجا و چه تاریخی؟\nمثلاً: آلماتی به تهران ۱۵ ژانویه"); return

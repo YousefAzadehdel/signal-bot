@@ -966,7 +966,8 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         d=int(q.data[7:]); m=context.user_data.get("tr_month",1)
         fr=context.user_data.get("tr_from",("؟","")); to=context.user_data.get("tr_to",("؟",""))
         kb=InlineKeyboardMarkup([[InlineKeyboardButton("🎫 خرید از سایت رسمی قطار",url="https://bilet.railways.kz/")],[InlineKeyboardButton("🎫 خرید از Kaspi Travel",url="https://kaspi.kz/travel/")],[InlineKeyboardButton("🔄 مسیر دیگه",callback_data="train_btn")]])
-        await q.edit_message_text(f"🚆 {fr[0]} ({fr[1]}) به {to[0]} ({to[1]})\n📅 {d} {['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'][m-1]}\n\nتو سایت مبدا و مقصد رو با اسم روسی بالا سرچ کن. یادت باشه بلیت قطار فقط ۴۵ روز قبل حرکت باز می‌شه.",reply_markup=kb); return    if q.data.startswith("t_date_"):
+        await q.edit_message_text(f"🚆 {fr[0]} ({fr[1]}) به {to[0]} ({to[1]})\n📅 {d} {['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'][m-1]}\n\nتو سایت مبدا و مقصد رو با اسم روسی بالا سرچ کن. یادت باشه بلیت قطار فقط ۴۵ روز قبل حرکت باز می‌شه.",reply_markup=kb); return    
+    if q.data.startswith("t_date_"):
         context.user_data["t_date"]=q.data[7:] 
         d=context.user_data["t_date"]; link=f"https://www.aviasales.com/search/{context.user_data.get('t_from')}{d[8:10]}{d[5:7]}{context.user_data.get('t_to')}1"
         frm=context.user_data.get('t_from'); to=context.user_data.get('t_to')

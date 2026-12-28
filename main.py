@@ -957,6 +957,30 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return 
+        if context.user_data.pop("ticket_write",False):
+                import re as _re
+                from datetime import date as _date
+                _cities={"آلماتی":"ALA","کاراگاندا":"KGF","آستانه":"NQZ","تهران":"THR","استانبول":"IST","ایروان":"EVN"}
+                _months={"ژانویه":1,"فوریه":2,"مارس":3,"آوریل":4,"مه":5,"ژوئن":6,"ژوئیه":7,"اوت":8,"سپتامبر":9,"اکتبر":10,"نوامبر":11,"دسامبر":12}
+                _found=[(msg.find(c),code) for c,code in _cities.items() if c in msg]
+                _found.sort()
+                _mon=[v for k,v in _months.items() if k in msg]
+                _day=_re.search(r"\d+",msg.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹","0123456789")))
+                if len(_found)<2 or not _mon or not _day:
+                    await update.message.reply_text("متوجه نشدم 😅 اینجوری بنویس: کاراگاندا به ایروان 15 فوریه"); return
+                frm,to=_found[0][1],_found[1][1]
+                _today=_date.today(); _y=_today.year
+                if (_mon[0],int(_day.group()))<(_today.month,_today.day): _y+=1
+                d=f"{_y}-{_mon[0]:02d}-{int(_day.group()):02d}"
+                link=f"https://www.aviasales.com/search/{frm}{d[8:10]}{d[5:7]}{to}1"
+                frm2='IKA' if frm=='THR' else frm
+                jy,jm,jd=g2j(int(d[:4]),int(d[5:7]),int(d[8:10]))
+                ali=f"https://www.alibaba.ir/international/{frm2}-{to}ALL?adult=1&child=0&infant=0&departing={jy}-{jm:02d}-{jd:02d}"
+                kiwi=f"https://www.kiwi.com/deep?from={frm}&to={to}&departure={d}"
+                goog=f"https://www.google.com/travel/flights?q=Flights+from+{frm}+to+{to}+on+{d}"
+                sky=f"https://www.skyscanner.com/transport/flights/{frm.lower()}/{to.lower()}/{d[2:4]}{d[5:7]}{d[8:10]}/"
+                kb=InlineKeyboardMarkup([[InlineKeyboardButton("🔍 Aviasales",url=link),InlineKeyboardButton("🥝 Kiwi",url=kiwi)],[InlineKeyboardButton("✈️ Google Flights",url=goog),InlineKeyboardButton("🌍 Skyscanner",url=sky)],[InlineKeyboardButton("🇮🇷 علی‌بابا",url=ali)]])
+                await update.message.reply_text(f"✈️ {frm} → {to}\n📅 {d}\n\nارزان‌ترین رو از این سایت‌ها چک کن:",reply_markup=kb); return
     if any(w in msg.lower() for w in ["بلیط","بلیت","پرواز","هواپیما","ticket","flight","билет","рейс","самолёт","самолет"]):
             kb=InlineKeyboardMarkup([[InlineKeyboardButton("🔘 دکمه‌ای انتخاب می‌کنم",callback_data="ticket_btn"),InlineKeyboardButton("✍️ خودم می‌نویسم",callback_data="ticket_write")]])
             await update.message.reply_text("✈️ دنبال بلیطی؟ چطوری بگردم؟",reply_markup=kb); return

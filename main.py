@@ -966,7 +966,8 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         d=int(q.data[7:]); m=context.user_data.get("tr_month",1)
         fr=context.user_data.get("tr_from",("؟","")); to=context.user_data.get("tr_to",("؟",""))
         codes={"Алматы":"2700000","Астана":"2708001","Караганда":"2708950","Балхаш":"2708790","Шымкент":"2700770","Актау":"2704807","Атырау":"2704830","Актобе":"2704600","Павлодар":"2708900","Семей":"2700900"}; t=__import__("datetime").date.today(); y=t.year+(1 if (m,d)<(t.month,t.day) else 0); url=f"https://bilet.railways.kz/sale/default/route/search?route_search_form%5BdepartureStation%5D={codes.get(fr[1],'')}&route_search_form%5BarrivalStation%5D={codes.get(to[1],'')}&route_search_form%5BforwardDepartureDate%5D={d:02d}-{m:02d}-{y}&route_search_form%5BbackwardDepartureDate%5D="; kb=InlineKeyboardMarkup([[InlineKeyboardButton("🚆 دیدن قطارها و خرید بلیت",url=url)]])        
-        await q.edit_message_text(f"🚆 {fr[0]} به {to[0]}\n📅 {d} {['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'][m-1]}\n\nرو دکمه زیر بزن، قطارهای همین مسیر و تاریخ مستقیم باز می‌شن 👇\nیادت باشه بلیت قطار فقط ۴۵ روز قبل حرکت باز می‌شه.",reply_markup=kb); return    if q.data.startswith("t_date_"):
+        await q.edit_message_text(f"🚆 {fr[0]} به {to[0]}\n📅 {d} {['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'][m-1]}\n\nرو دکمه زیر بزن، قطارهای همین مسیر و تاریخ مستقیم باز می‌شن 👇\nیادت باشه بلیت قطار فقط ۴۵ روز قبل حرکت باز می‌شه.",reply_markup=kb); return    
+    if q.data.startswith("t_date_"):
         context.user_data["t_date"]=q.data[7:] 
         d=context.user_data["t_date"]; link=f"https://www.aviasales.com/search/{context.user_data.get('t_from')}{d[8:10]}{d[5:7]}{context.user_data.get('t_to')}1"
         frm=context.user_data.get('t_from'); to=context.user_data.get('t_to')

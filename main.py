@@ -1009,10 +1009,10 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
     if any(w in msg.lower() for w in ["بلیط","بلیت","پرواز","هواپیما","ticket","flight","билет","рейс","самолёт","самолет"]):
         kb=InlineKeyboardMarkup([[InlineKeyboardButton("✈️ هواپیما دکمه‌ای",callback_data="ticket_btn"),InlineKeyboardButton("✍️ هواپیما نوشتاری",callback_data="ticket_write")],[InlineKeyboardButton("🚆 قطار دکمه‌ای",callback_data="train_btn"),InlineKeyboardButton("✍️ قطار نوشتاری",callback_data="train_write")]])
         await update.message.reply_text("✈️ دنبال بلیطی؟ چطوری بگردم؟",reply_markup=kb); return        
-            context.user_data["collecting_charts"] = True
-            pending_photos[user.id] = []
-            await update.message.reply_text("باشه ✅ حالا ۴ تا عکس رو به ترتیب بفرست: اول 15m، بعد 30m، بعد 1h، آخر 4h")
-            return
+        context.user_data["collecting_charts"] = True
+        pending_photos[user.id] = []
+        await update.message.reply_text("باشه ✅ حالا ۴ تا عکس رو به ترتیب بفرست: اول 15m، بعد 30m، بعد 1h، آخر 4h")
+        return
     if is_admin(update):        
         if msg.startswith("/"): return
         pending_items[user.id] = {"type": "text", "text": msg}

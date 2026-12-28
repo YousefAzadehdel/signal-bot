@@ -17,6 +17,24 @@ try:
 except:
     gTTS=None; HAS_TTS=False
 flask_app=Flask(__name__)
+def g2j(gy, gm, gd):
+    g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334]
+    if gy > 1600:
+        jy, gy = 979, gy - 1600
+    else:
+        jy, gy = 0, gy - 621
+    gy2 = gy + 1 if gm > 2 else gy
+    days = 365*gy + (gy2+3)//4 - (gy2+99)//100 + (gy2+399)//400 - 80 + gd + g_d_m[gm-1]
+    jy += 33 * (days // 12053); days %= 12053
+    jy += 4 * (days // 1461); days %= 1461
+    if days > 365:
+        jy += (days-1)//365; days = (days-1) % 365
+    if days < 186:
+        jm, jd = 1 + days//31, 1 + days % 31
+    else:
+        jm, jd = 7 + (days-186)//30, 1 + (days-186) % 30
+    return jy, jm, jd
+
 
 def generate_with_fallback(contents):
     if isinstance(contents, list):
@@ -925,9 +943,12 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         await q.edit_message_text(f"📅 روز سفر رو انتخاب کن ({y}-{m:02d}):",reply_markup=kb); return
     if q.data.startswith("t_date_"):
         context.user_data["t_date"]=q.data[7:] 
-        d=context.user_data["t_date"]; link=f"https://www.aviasales.com/search/{context.user_data.get('t_from')}{d[8:10]}{d[5:7]}{context.user_data.get('t_to')}1"
-        kb=InlineKeyboardMarkup([[InlineKeyboardButton("🔍 مشاهده بلیط‌ها",url=link)]])
-        await q.edit_message_text(f"✈️ {context.user_data.get('t_from')} ← {context.user_data.get('t_to')}\n📅 {d}",reply_markup=kb); return
+            d=context.user_data["t_date"]; link=f"https://www.aviasales.com/search/{context.user_data.get('t_from')}{d[8:10]}{d[5:7]}{context.user_data.get('t_to')}1"
+            frm=context.user_data.get('t_from'); to=context.user_data.get('t_to')
+            frm2='IKA' if frm=='THR' else frm
+            jy,jm,jd=g2j(int(d[:4]),int(d[5:7]),int(d[8:10]))
+            ali=f"https://www.alibaba.ir/international/{frm2}-{to}ALL?adult=1&child=0&infant=0&departing={jy}-{jm:02d}-{jd:02d}"
+            kb=InlineKeyboardMarkup([[InlineKeyboardButton("🔍 مشاهده بلیط‌ها",url=link)],[InlineKeyboardButton("🇮🇷 علی‌بابا",url=ali)]])        await q.edit_message_text(f"✈️ {context.user_data.get('t_from')} ← {context.user_data.get('t_to')}\n📅 {d}",reply_markup=kb); return
 async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()

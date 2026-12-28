@@ -948,7 +948,10 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         frm2='IKA' if frm=='THR' else frm
         jy,jm,jd=g2j(int(d[:4]),int(d[5:7]),int(d[8:10]))
         ali=f"https://www.alibaba.ir/international/{frm2}-{to}ALL?adult=1&child=0&infant=0&departing={jy}-{jm:02d}-{jd:02d}"
-        kb=InlineKeyboardMarkup([[InlineKeyboardButton("🔍 مشاهده بلیط‌ها",url=link)],[InlineKeyboardButton("🇮🇷 علی‌بابا",url=ali)]])        
+        kiwi=f"https://www.kiwi.com/deep?from={frm}&to={to}&departure={d}"
+        goog=f"https://www.google.com/travel/flights?q=Flights+from+{frm}+to+{to}+on+{d}"
+        sky=f"https://www.skyscanner.com/transport/flights/{frm.lower()}/{to.lower()}/{d[2:4]}{d[5:7]}{d[8:10]}/"
+        kb=InlineKeyboardMarkup([[InlineKeyboardButton("🔍 Aviasales",url=link),InlineKeyboardButton("🥝 Kiwi",url=kiwi)],[InlineKeyboardButton("✈️ Google Flights",url=goog),InlineKeyboardButton("🌍 Skyscanner",url=sky)],[InlineKeyboardButton("🇮🇷 علی‌بابا",url=ali)]])        
         await q.edit_message_text(f"✈️ {context.user_data.get('t_from')} ← {context.user_data.get('t_to')}\n📅 {d}",reply_markup=kb); return
 async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:

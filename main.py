@@ -1007,8 +1007,8 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
                 kb=InlineKeyboardMarkup([[InlineKeyboardButton("🔍 Aviasales",url=link),InlineKeyboardButton("🥝 Kiwi",url=kiwi)],[InlineKeyboardButton("✈️ Google Flights",url=goog),InlineKeyboardButton("🌍 Skyscanner",url=sky)],[InlineKeyboardButton("🇮🇷 علی‌بابا",url=ali)]])
                 await update.message.reply_text(f"✈️ {frm} → {to}\n📅 {d}\n\nارزان‌ترین رو از این سایت‌ها چک کن:",reply_markup=kb); return
     if any(w in msg.lower() for w in ["بلیط","بلیت","پرواز","هواپیما","ticket","flight","билет","рейс","самолёт","самолет"]):
-        kb=InlineKeyboardMarkup([[InlineKeyboardButton("✈️ هواپیما دکمه‌ای",callback_data="ticket_btn"),InlineKeyboardButton("✍️ هواپیما نوشتاری",callback_data="ticket_write")],[InlineKeyboardButton("🚆 قطار دکمه‌ای",callback_data="train_btn"),InlineKeyboardButton("✍️ قطار نوشتاری",callback_data="train_write")]])        kb=InlineKeyboardMarkup([[InlineKeyboardButton("✈️ هواپیما دکمه‌ای",callback_data="ticket_btn"),InlineKeyboardButton("✍️ هواپیما نوشتاری",callback_data="ticket_write")],[InlineKeyboardButton("🚆 قطار دکمه‌ای",callback_data="train_btn"),InlineKeyboardButton("✍️ قطار نوشتاری",callback_data="train_write")]])            await update.message.reply_text("✈️ دنبال بلیطی؟ چطوری بگردم؟",reply_markup=kb); return
-    if "تحلیل دقیق" in msg or msg.strip() in ["1", "۱"]:
+        kb=InlineKeyboardMarkup([[InlineKeyboardButton("✈️ هواپیما دکمه‌ای",callback_data="ticket_btn"),InlineKeyboardButton("✍️ هواپیما نوشتاری",callback_data="ticket_write")],[InlineKeyboardButton("🚆 قطار دکمه‌ای",callback_data="train_btn"),InlineKeyboardButton("✍️ قطار نوشتاری",callback_data="train_write")]])
+        await update.message.reply_text("✈️ دنبال بلیطی؟ چطوری بگردم؟",reply_markup=kb); return        
             context.user_data["collecting_charts"] = True
             pending_photos[user.id] = []
             await update.message.reply_text("باشه ✅ حالا ۴ تا عکس رو به ترتیب بفرست: اول 15m، بعد 30m، بعد 1h، آخر 4h")

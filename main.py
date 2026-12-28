@@ -957,7 +957,7 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
   try:
     user=update.effective_user; msg=update.message.text.strip()
     if is_banned(user.id) and not is_admin(update): await update.message.reply_text(TEXTS["fa"]["banned_msg"]); return 
-        if context.user_data.pop("ticket_write",False):
+    if context.user_data.pop("ticket_write",False):
                 import re as _re
                 from datetime import date as _date
                 _cities={"آلماتی":"ALA","کاراگاندا":"KGF","آستانه":"NQZ","تهران":"THR","استانبول":"IST","ایروان":"EVN"}

@@ -955,8 +955,7 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
                 rows=[[InlineKeyboardButton(c[0],callback_data=f"tr_to_{i}") for i,c in enumerate(CITIES[j:j+3],j)] for j in range(0,len(CITIES),3)]
                 await q.edit_message_text(f"🚆 از {context.user_data['tr_from'][0]} به کجا؟",reply_markup=InlineKeyboardMarkup(rows)); return
             context.user_data["tr_to"]=CITIES[int(q.data[6:])]
-            rows=[[InlineKeyboardButton(m,callback_data=f"tr_month_{i+1}") for i,m in enumerate(MONTHS[j:j+3],j)] for j in range(0,12,3)]
-            await q.edit_message_text(f"🚆 {context.user_data['tr_from'][0]} به {context.user_data['tr_to'][0]}، کدوم ماه؟",reply_markup=InlineKeyboardMarkup(rows)); return
+        rows=[[InlineKeyboardButton(m,callback_data=f"tr_month_{i+1}") for i,m in enumerate(["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"][j:j+3],j)] for j in range(0,12,3)]            await q.edit_message_text(f"🚆 {context.user_data['tr_from'][0]} به {context.user_data['tr_to'][0]}، کدوم ماه؟",reply_markup=InlineKeyboardMarkup(rows)); return
     if q.data.startswith("tr_month_"):
         context.user_data["tr_month"]=int(q.data[9:])
         rows=[[InlineKeyboardButton(str(d),callback_data=f"tr_day_{d}") for d in range(j,min(j+7,32))] for j in range(1,32,7)]
@@ -965,8 +964,7 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         d=int(q.data[7:]); m=context.user_data.get("tr_month",1)
         fr=context.user_data.get("tr_from",("؟","")); to=context.user_data.get("tr_to",("؟",""))
         kb=InlineKeyboardMarkup([[InlineKeyboardButton("🎫 خرید از سایت رسمی قطار",url="https://bilet.railways.kz/")],[InlineKeyboardButton("🎫 خرید از Kaspi Travel",url="https://kaspi.kz/travel/")],[InlineKeyboardButton("🔄 مسیر دیگه",callback_data="train_btn")]])
-        await q.edit_message_text(f"🚆 {fr[0]} ({fr[1]}) به {to[0]} ({to[1]})\n📅 {d} {MONTHS[m-1]}\n\nتو سایت مبدا و مقصد رو با اسم روسی بالا سرچ کن. یادت باشه بلیت قطار فقط ۴۵ روز قبل حرکت باز می‌شه.",reply_markup=kb); return
-    if q.data.startswith("t_date_"):
+        await q.edit_message_text(f"🚆 {fr[0]} ({fr[1]}) به {to[0]} ({to[1]})\n📅 {d} {['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'][m-1]}\n\nتو سایت مبدا و مقصد رو با اسم روسی بالا سرچ کن. یادت باشه بلیت قطار فقط ۴۵ روز قبل حرکت باز می‌شه.",reply_markup=kb); return    if q.data.startswith("t_date_"):
         context.user_data["t_date"]=q.data[7:] 
         d=context.user_data["t_date"]; link=f"https://www.aviasales.com/search/{context.user_data.get('t_from')}{d[8:10]}{d[5:7]}{context.user_data.get('t_to')}1"
         frm=context.user_data.get('t_from'); to=context.user_data.get('t_to')

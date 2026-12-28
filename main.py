@@ -954,8 +954,10 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
                 context.user_data["tr_from"]=CITIES[int(q.data[8:])]
                 rows=[[InlineKeyboardButton(c[0],callback_data=f"tr_to_{i}") for i,c in enumerate(CITIES[j:j+3],j)] for j in range(0,len(CITIES),3)]
                 await q.edit_message_text(f"🚆 از {context.user_data['tr_from'][0]} به کجا؟",reply_markup=InlineKeyboardMarkup(rows)); return
+    if q.data.startswith("tr_to_"):
             context.user_data["tr_to"]=CITIES[int(q.data[6:])]
-        rows=[[InlineKeyboardButton(m,callback_data=f"tr_month_{i+1}") for i,m in enumerate(["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"][j:j+3],j)] for j in range(0,12,3)]            await q.edit_message_text(f"🚆 {context.user_data['tr_from'][0]} به {context.user_data['tr_to'][0]}، کدوم ماه؟",reply_markup=InlineKeyboardMarkup(rows)); return
+            rows=[[InlineKeyboardButton(m,callback_data=f"tr_month_{i+1}") for i,m in enumerate(["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"][j:j+3],j)] for j in range(0,12,3)]          
+            await q.edit_message_text(f"🚆 {context.user_data['tr_from'][0]} به {context.user_data['tr_to'][0]}، کدوم ماه؟",reply_markup=InlineKeyboardMarkup(rows)); return
     if q.data.startswith("tr_month_"):
         context.user_data["tr_month"]=int(q.data[9:])
         rows=[[InlineKeyboardButton(str(d),callback_data=f"tr_day_{d}") for d in range(j,min(j+7,32))] for j in range(1,32,7)]

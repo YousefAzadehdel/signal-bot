@@ -972,7 +972,7 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         d=context.user_data["t_date"]; link=f"https://www.aviasales.com/search/{context.user_data.get('t_from')}{d[8:10]}{d[5:7]}{context.user_data.get('t_to')}1"
         frm=context.user_data.get('t_from'); to=context.user_data.get('t_to')
         frm2='IKA' if frm=='THR' else frm
-    jy,jm,jd=g2j(int(d[:4]),int(d[5:7]),int(d[8:10]))
+        jy,jm,jd=g2j(int(d[:4]),int(d[5:7]),int(d[8:10]))
         ali=f"https://www.alibaba.ir/international/{frm2}-{to}ALL?adult=1&child=0&infant=0&departing={jy}-{jm:02d}-{jd:02d}"
         kiwi=f"https://www.kiwi.com/deep?from={frm}&to={to}&departure={d}"
         goog=f"https://www.google.com/travel/flights?q=Flights+from+{frm}+to+{to}+on+{d}"

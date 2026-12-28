@@ -942,26 +942,26 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         kb=InlineKeyboardMarkup(rows)
         await q.edit_message_text(f"📅 روز سفر رو انتخاب کن ({y}-{m:02d}):",reply_markup=kb); return
 
-        elif q.data=="train_btn" or q.data.startswith("tr_from_") or q.data.startswith("tr_to_"):
-            CITIES=[("آلماتی","Алматы"),("آستانه","Астана"),("کاراگاندا","Караганда"),("بالخاش","Балхаш"),("شیمکنت","Шымкент"),("آکتائو","Актау"),("آتیرائو","Атырау"),("آکتوبه","Актобе"),("پاولودار","Павлодар"),("سمی","Семей"),("اوسکمن","Өскемен"),("کوستانای","Костанай"),("پتروپاول","Петропавл"),("قیزیل‌اوردا","Қызылорда"),("تاراز","Тараз"),("ترکستان","Түркістан"),("ژزقازغان","Жезқазған"),("کوکشتائو","Көкшетау"),("اورال","Орал"),("تالدیقورغان","Талдықорған")]
-            if q.data=="train_btn":
-                context.user_data["tr_cities"]=CITIES
-                rows=[[InlineKeyboardButton(c[0],callback_data=f"tr_from_{i}") for i,c in enumerate(CITIES[j:j+3],j)] for j in range(0,len(CITIES),3)]
-                rows.append([InlineKeyboardButton("✍️ خودم می‌نویسم",callback_data="train_write")])
-                await q.edit_message_text("🚆 مبدا قطار کجاست؟",reply_markup=InlineKeyboardMarkup(rows)); return
-            CITIES=context.user_data.get("tr_cities",CITIES)
-            if q.data.startswith("tr_from_"):
-                context.user_data["tr_from"]=CITIES[int(q.data[8:])]
-                rows=[[InlineKeyboardButton(c[0],callback_data=f"tr_to_{i}") for i,c in enumerate(CITIES[j:j+3],j)] for j in range(0,len(CITIES),3)]
-                await q.edit_message_text(f"🚆 از {context.user_data['tr_from'][0]} به کجا؟",reply_markup=InlineKeyboardMarkup(rows)); return
-            context.user_data["tr_to"]=CITIES[int(q.data[6:])]
-            rows=[[InlineKeyboardButton(m,callback_data=f"tr_month_{i+1}") for i,m in enumerate(MONTHS[j:j+3],j)] for j in range(0,12,3)]
-            await q.edit_message_text(f"🚆 {context.user_data['tr_from'][0]} به {context.user_data['tr_to'][0]}، کدوم ماه؟",reply_markup=InlineKeyboardMarkup(rows)); return
-elif q.data.startswith("tr_month_"):
+if q.data=="train_btn" or q.data.startswith("tr_from_") or q.data.startswith("tr_to_"):
+        CITIES=[("آلماتی","Алматы"),("آستانه","Астана"),("کاراگاندا","Караганда"),("بالخاش","Балхаш"),("شیمکنت","Шымкент"),("آکتائو","Актау"),("آتیرائو","Атырау"),("آکتوبه","Актобе"),("پاولودار","Павлодар"),("سمی","Семей"),("اوسکمن","Өскемен"),("کوستانای","Костанай"),("پتروپاول","Петропавл"),("قیزیل‌اوردا","Қызылорда"),("تاراز","Тараз"),("ترکستان","Түркістан"),("ژزقازغان","Жезқазған"),("کوکشتائو","Көкшетау"),("اورال","Орал"),("تالدیقورغان","Талдықорған")]
+        if q.data=="train_btn":
+            context.user_data["tr_cities"]=CITIES
+            rows=[[InlineKeyboardButton(c[0],callback_data=f"tr_from_{i}") for i,c in enumerate(CITIES[j:j+3],j)] for j in range(0,len(CITIES),3)]
+            rows.append([InlineKeyboardButton("✍️ خودم می‌نویسم",callback_data="train_write")])
+            await q.edit_message_text("🚆 مبدا قطار کجاست؟",reply_markup=InlineKeyboardMarkup(rows)); return
+        CITIES=context.user_data.get("tr_cities",CITIES)
+        if q.data.startswith("tr_from_"):
+            context.user_data["tr_from"]=CITIES[int(q.data[8:])]
+            rows=[[InlineKeyboardButton(c[0],callback_data=f"tr_to_{i}") for i,c in enumerate(CITIES[j:j+3],j)] for j in range(0,len(CITIES),3)]
+            await q.edit_message_text(f"🚆 از {context.user_data['tr_from'][0]} به کجا؟",reply_markup=InlineKeyboardMarkup(rows)); return
+        context.user_data["tr_to"]=CITIES[int(q.data[6:])]
+        rows=[[InlineKeyboardButton(m,callback_data=f"tr_month_{i+1}") for i,m in enumerate(MONTHS[j:j+3],j)] for j in range(0,12,3)]
+        await q.edit_message_text(f"🚆 {context.user_data['tr_from'][0]} به {context.user_data['tr_to'][0]}، کدوم ماه؟",reply_markup=InlineKeyboardMarkup(rows)); return
+if q.data.startswith("tr_month_"):
     context.user_data["tr_month"]=int(q.data[9:])
     rows=[[InlineKeyboardButton(str(d),callback_data=f"tr_day_{d}") for d in range(j,min(j+7,32))] for j in range(1,32,7)]
     await q.edit_message_text("روز حرکت رو انتخاب کن:",reply_markup=InlineKeyboardMarkup(rows)); return
-elif q.data.startswith("tr_day_"):
+if q.data.startswith("tr_day_"):
     d=int(q.data[7:]); m=context.user_data.get("tr_month",1)
     fr=context.user_data.get("tr_from",("؟","")); to=context.user_data.get("tr_to",("؟",""))
     kb=InlineKeyboardMarkup([[InlineKeyboardButton("🎫 خرید از سایت رسمی قطار",url="https://bilet.railways.kz/")],[InlineKeyboardButton("🎫 خرید از Kaspi Travel",url="https://kaspi.kz/travel/")],[InlineKeyboardButton("🔄 مسیر دیگه",callback_data="train_btn")]])

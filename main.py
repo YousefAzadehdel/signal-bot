@@ -941,6 +941,31 @@ async def handle_ticket_callback(update:Update,context:ContextTypes.DEFAULT_TYPE
         rows=[[InlineKeyboardButton(str(d),callback_data=f"t_date_{y}-{m:02d}-{d:02d}") for d in days[i:i+7]] for i in range(0,len(days),7)]
         kb=InlineKeyboardMarkup(rows)
         await q.edit_message_text(f"📅 روز سفر رو انتخاب کن ({y}-{m:02d}):",reply_markup=kb); return
+
+            elif q.data=="train_btn" or q.data.startswith("tr_from_") or q.data.startswith("tr_to_"):
+                CITIES=[("آلماتی","Алматы"),("آستانه","Астана"),("کاراگاندا","Караганда"),("بالخاش","Балхаш"),("شیمکنت","Шымкент"),("آکتائو","Актау"),("آتیرائو","Атырау"),("آکتوبه","Актобе"),("پاولودار","Павлодар"),("سمی","Семей"),("اوسکمن","Өскемен"),("کوستانای","Костанай"),("پتروپاول","Петропавл"),("قیزیل‌اوردا","Қызылорда"),("تاراز","Тараз"),("ترکستان","Түркістан"),("ژزقازغان","Жезқазған"),("کوکشتائو","Көкшетау"),("اورال","Орал"),("تالدیقورغان","Талдықорған")]
+                if q.data=="train_btn":
+                    context.user_data["tr_cities"]=CITIES
+                    rows=[[InlineKeyboardButton(c[0],callback_data=f"tr_from_{i}") for i,c in enumerate(CITIES[j:j+3],j)] for j in range(0,len(CITIES),3)]
+                    rows.append([InlineKeyboardButton("✍️ خودم می‌نویسم",callback_data="train_write")])
+                    await q.edit_message_text("🚆 مبدا قطار کجاست؟",reply_markup=InlineKeyboardMarkup(rows)); return
+                CITIES=context.user_data.get("tr_cities",CITIES)
+                if q.data.startswith("tr_from_"):
+                    context.user_data["tr_from"]=CITIES[int(q.data[8:])]
+                    rows=[[InlineKeyboardButton(c[0],callback_data=f"tr_to_{i}") for i,c in enumerate(CITIES[j:j+3],j)] for j in range(0,len(CITIES),3)]
+                    await q.edit_message_text(f"🚆 از {context.user_data['tr_from'][0]} به کجا؟",reply_markup=InlineKeyboardMarkup(rows)); return
+                context.user_data["tr_to"]=CITIES[int(q.data[6:])]
+                rows=[[InlineKeyboardButton(m,callback_data=f"tr_month_{i+1}") for i,m in enumerate(MONTHS[j:j+3],j)] for j in range(0,12,3)]
+                await q.edit_message_text(f"🚆 {context.user_data['tr_from'][0]} به {context.user_data['tr_to'][0]}، کدوم ماه؟",reply_markup=InlineKeyboardMarkup(rows)); return
+    elif q.data.startswith("tr_month_"):
+        context.user_data["tr_month"]=int(q.data[9:])
+        rows=[[InlineKeyboardButton(str(d),callback_data=f"tr_day_{d}") for d in range(j,min(j+7,32))] for j in range(1,32,7)]
+        await q.edit_message_text("روز حرکت رو انتخاب کن:",reply_markup=InlineKeyboardMarkup(rows)); return
+    elif q.data.startswith("tr_day_"):
+        d=int(q.data[7:]); m=context.user_data.get("tr_month",1)
+        fr=context.user_data.get("tr_from",("؟","")); to=context.user_data.get("tr_to",("؟",""))
+        kb=InlineKeyboardMarkup([[InlineKeyboardButton("🎫 خرید از سایت رسمی قطار",url="https://bilet.railways.kz/")],[InlineKeyboardButton("🎫 خرید از Kaspi Travel",url="https://kaspi.kz/travel/")],[InlineKeyboardButton("🔄 مسیر دیگه",callback_data="train_btn")]])
+        await q.edit_message_text(f"🚆 {fr[0]} ({fr[1]}) به {to[0]} ({to[1]})\n📅 {d} {MONTHS[m-1]}\n\nتو سایت مبدا و مقصد رو با اسم روسی بالا سرچ کن. یادت باشه بلیت قطار فقط ۴۵ روز قبل حرکت باز می‌شه.",reply_markup=kb); return
     if q.data.startswith("t_date_"):
         context.user_data["t_date"]=q.data[7:] 
         d=context.user_data["t_date"]; link=f"https://www.aviasales.com/search/{context.user_data.get('t_from')}{d[8:10]}{d[5:7]}{context.user_data.get('t_to')}1"
@@ -982,8 +1007,7 @@ async def handle_text(update:Update,context:ContextTypes.DEFAULT_TYPE):
                 kb=InlineKeyboardMarkup([[InlineKeyboardButton("🔍 Aviasales",url=link),InlineKeyboardButton("🥝 Kiwi",url=kiwi)],[InlineKeyboardButton("✈️ Google Flights",url=goog),InlineKeyboardButton("🌍 Skyscanner",url=sky)],[InlineKeyboardButton("🇮🇷 علی‌بابا",url=ali)]])
                 await update.message.reply_text(f"✈️ {frm} → {to}\n📅 {d}\n\nارزان‌ترین رو از این سایت‌ها چک کن:",reply_markup=kb); return
     if any(w in msg.lower() for w in ["بلیط","بلیت","پرواز","هواپیما","ticket","flight","билет","рейс","самолёт","самолет"]):
-            kb=InlineKeyboardMarkup([[InlineKeyboardButton("🔘 دکمه‌ای انتخاب می‌کنم",callback_data="ticket_btn"),InlineKeyboardButton("✍️ خودم می‌نویسم",callback_data="ticket_write")]])
-            await update.message.reply_text("✈️ دنبال بلیطی؟ چطوری بگردم؟",reply_markup=kb); return
+        kb=InlineKeyboardMarkup([[InlineKeyboardButton("✈️ هواپیما دکمه‌ای",callback_data="ticket_btn"),InlineKeyboardButton("✍️ هواپیما نوشتاری",callback_data="ticket_write")],[InlineKeyboardButton("🚆 قطار دکمه‌ای",callback_data="train_btn"),InlineKeyboardButton("✍️ قطار نوشتاری",callback_data="train_write")]])        kb=InlineKeyboardMarkup([[InlineKeyboardButton("✈️ هواپیما دکمه‌ای",callback_data="ticket_btn"),InlineKeyboardButton("✍️ هواپیما نوشتاری",callback_data="ticket_write")],[InlineKeyboardButton("🚆 قطار دکمه‌ای",callback_data="train_btn"),InlineKeyboardButton("✍️ قطار نوشتاری",callback_data="train_write")]])            await update.message.reply_text("✈️ دنبال بلیطی؟ چطوری بگردم؟",reply_markup=kb); return
     if "تحلیل دقیق" in msg or msg.strip() in ["1", "۱"]:
             context.user_data["collecting_charts"] = True
             pending_photos[user.id] = []

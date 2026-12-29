@@ -672,6 +672,7 @@ def get_chat_reply(user_id,user_name,user_msg):
     if topic=="free_signal_talk": preview_detail=""
     prompt=get_chat_prompt(lang,user_name,status,history_text,user_msg,preview_detail,topic,is_colloquial_msg(user_msg),has_history=has_history)
     if onboarding_note: prompt=prompt+onboarding_note
+    prompt=prompt+f"\nFINAL RULE - LANGUAGE: The user last wrote in language code '{lang}'. Reply ONLY in that language. Ignore the language of HISTORY and of previous bot messages. If onboarding asks a question, ask it in '{lang}' language only.\n"
     try:
         reply=generate_with_fallback([prompt]).strip(); reply=clean_all_replies(reply,is_first_message=is_first)
         if get_onboarding_step(user_id)>=2 and "از کجا پیدام کردی" in reply:
